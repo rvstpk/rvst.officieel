@@ -3,14 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Topscorers Landsingerland</title>
+<title>RVST</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4a6cff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RVST">
+<meta property="og:description" content="Alle evenementen van RVST op één plek: battles, 1v1’s en meer.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Topscorers">
+<meta name="apple-mobile-web-app-title" content="RVST">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -133,6 +136,9 @@ dialog.auth{width:min(460px,calc(100% - 24px));padding:30px 24px 26px;border-rad
 .auth .go{width:100%;margin-top:4px;padding:15px 20px;font-size:1rem}
 .auth .tg{margin-bottom:18px}
 .auth .err:empty{display:none}
+.tf2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.evdate{margin:0 0 8px;font-weight:700;color:var(--blue2)}
+.hint{display:block;font-weight:600;font-size:.78rem;line-height:1.35;color:var(--muted)}
 @media (max-width:520px){dialog.auth{padding:26px 18px 22px}}
 .x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--navy);font-size:1.4rem;line-height:1;cursor:pointer;z-index:2}
 #fl,#fr,#cf,#lf,.tf{display:grid;gap:14px}
@@ -216,14 +222,14 @@ input[type=file]{display:none}
 <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm4.700 13.700c-.2.600-1.200 1.200-1.700 1.200-.5.100-1 .2-3.300-.7-2.800-1.200-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 1.900c.1.200.1.400 0 .5l-.4.600-.3.400c-.1.100-.3.300-.1.600.2.300.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.400-.2.600-.1l1.800.9c.3.100.5.200.5.300.1.100.1.600-.1 1.200z"/></symbol>
 </defs></svg>
 
-<div class="tb" id="top"><a class="brand" href="#top" aria-label="Topscorers Landsingerland, naar boven"><img src="logo.png" alt=""><span><b>Topscorers</b><small>Landsingerland</small></span></a><nav aria-label="Naar sectie"><a href="#feedTop">Evenementen</a><a href="#info">Over ons</a><a href="#contact">Contact</a></nav><button class="plus" id="addEv" type="button" aria-label="Evenement toevoegen"><svg class="i"><use href="#i-plus"/></svg></button><button class="acc" id="acc">Inloggen</button></div>
+<div class="tb" id="top"><a class="brand" href="#top" aria-label="RVST, naar boven"><img src="logo.png" alt=""><span><b>RVST</b></span></a><nav aria-label="Naar sectie"><a href="#feedTop">Evenementen</a><a href="#info">Over ons</a><a href="#contact">Contact</a></nav><button class="plus" id="addEv" type="button" aria-label="Evenement toevoegen"><svg class="i"><use href="#i-plus"/></svg></button><button class="acc" id="acc">Inloggen</button></div>
 
 <header class="hero">
 <div><span class="eb">Ons TikTok-account</span>
 <h1>Battles, 1v1’s <span>&amp; meer</span></h1>
-<p>Alle evenementen van Topscorers Landsingerland op één plek. Like, reageer, deel en bewaar je favoriete evenementen.</p>
+<p>Alle evenementen van RVST op één plek. Like, reageer, deel en bewaar je favoriete evenementen.</p>
 <div class="socs" id="socH"></div></div>
-<div class="art"><img src="icon-512.png" alt="Topscorers Landsingerland"></div>
+<div class="art"><img src="icon-512.png" alt="RVST"></div>
 </header>
 
 <main id="feedTop">
@@ -245,13 +251,9 @@ input[type=file]{display:none}
 <button class="go" type="submit">Inloggen</button>
 </form>
 <form id="fr" novalidate hidden>
-<label>Naam<input id="rn" autocomplete="given-name" required></label>
-<label>Achternaam<input id="ra" autocomplete="family-name" required></label>
-<label>Rugnummer<input id="rr" type="number" min="1" max="99" inputmode="numeric" required></label>
-<label>Leeftijd<input id="rl" type="number" min="5" max="99" inputmode="numeric" required></label>
-<label class="w">Voetbal.nl accountnaam<input id="rv" autocomplete="off" required></label>
-<label class="w">E-mail<input id="re" type="email" autocomplete="email" required></label>
-<label class="w">Wachtwoord (minstens 8 tekens)<input id="rp" type="password" autocomplete="new-password" minlength="8" required></label>
+<label class="w">Gebruikersnaam<input id="rn" autocomplete="username" maxlength="30" required></label>
+<label class="w">E-mail<input id="re" type="email" autocomplete="email" required><small class="hint">(Je hoeft geen echte e-mail te gebruiken!)</small></label>
+<label class="w">Wachtwoord (minstens 8 tekens)<input id="rp" type="password" autocomplete="new-password" minlength="8" required><small class="hint">(Gebruik geen wachtwoord dat je voor je eigen e-mail gebruikt!)</small></label>
 <p class="w pk">Beheerders kunnen zien wat je op de website doet (inloggen, profiel bewerken).</p>
 <p class="err w" id="er" role="alert"></p>
 <button class="go w" type="submit">Account maken</button>
@@ -265,6 +267,7 @@ input[type=file]{display:none}
 <h2 id="ct">Nieuw evenement</h2>
 <form id="cf" novalidate>
 <label>Titel<input id="cT" maxlength="80" autocomplete="off" required></label>
+<div class="tf2"><label>Datum (verplicht)<input id="cDt" type="date" required></label><label>Tijd (niet verplicht)<input id="cTm" type="time"></label></div>
 <label>Beschrijving<textarea id="cD" maxlength="1500"></textarea></label>
 <div><label for="cFb">Foto (elke maat)</label><div class="btns" style="margin-top:6px"><button type="button" class="sec" id="cPick">Foto kiezen</button><button type="button" class="sec" id="cDel" hidden>Foto weghalen</button></div><input type="file" id="cFb" accept="image/*"><img id="cPrev" alt="Voorbeeld" style="margin-top:10px"></div>
 <div><label>Tags</label><div class="tagpick" id="cTags" style="margin-top:6px"></div></div>
@@ -289,19 +292,19 @@ input[type=file]{display:none}
 
 <footer class="ft" id="info">
 <div class="fw">
-<section class="fc" aria-labelledby="ovh"><h2 class="sh" id="ovh">Over deze website</h2>
-<p class="lead">Dit is de website van ons TikTok-account Topscorers Landsingerland. Hier plaatsen we onze evenementen: 1v1’s, Penalty King Battles, 4 vakken spel en voet volley.</p>
-<p class="lead">Met een account kun je evenementen liken, delen, opslaan en erop reageren.</p></section>
 <section class="fc" aria-labelledby="team"><h2 class="sh" id="team">Het team</h2>
 <div class="tm" id="tm" aria-live="polite"><p class="tm-empty">De beheerders worden geladen.</p></div></section>
+<section class="fc" aria-labelledby="sponsors"><h2 class="sh" id="sponsors">Sponsors</h2><p class="lead">Dankzij onze sponsors blijft de website gratis.</p>
+<ul class="slots" data-kind="sponsor"></ul><p class="lead">Sponsor worden? Stuur ons een bericht.</p></section>
 <section class="fc" aria-labelledby="ch" id="contact"><h2 class="sh" id="ch">Neem contact met ons op</h2>
 <p class="lead">Stuur ons een bericht via de website. Je antwoord krijg je in hetzelfde venster.</p>
 <ul class="pts"><li>Vragen en ideeën voor evenementen</li><li>Bugs en problemen melden</li><li>Sponsor worden</li></ul></section>
-<section class="fc" aria-labelledby="sponsors"><h2 class="sh" id="sponsors">Sponsors</h2><p class="lead">Dankzij onze sponsors blijft de website gratis.</p>
-<ul class="slots" data-kind="sponsor"></ul><p class="lead">Sponsor worden? Stuur ons een bericht.</p></section>
+<section class="fc" aria-labelledby="ovh"><h2 class="sh" id="ovh">Over deze website</h2>
+<p class="lead">Dit is de website van ons TikTok-account RVST. Hier plaatsen we onze evenementen: 1v1’s, Penalty King Battles, 4 vakken spel en voet volley.</p>
+<p class="lead">Met een account kun je evenementen liken, delen, opslaan en erop reageren.</p></section>
 <section class="fc wide" aria-labelledby="sch"><h2 class="sh" id="sch">Volg ons</h2><div class="socs" id="socF" style="margin-top:6px"></div></section>
 </div>
-<div class="ftb"><span>© 2026 Topscorers Landsingerland</span><a href="#top">Naar boven</a></div>
+<div class="ftb"><span>© 2026 RVST</span><a href="#top">Naar boven</a></div>
 </footer>
 
 <script type="module">
@@ -366,6 +369,7 @@ function phSet(el,src,txt){
  else{el.style.backgroundImage="";el.textContent=txt}
 }
 function ago(ms){var s=(Date.now()-ms)/1000;if(s<60)return "zojuist";if(s<3600)return Math.floor(s/60)+" min geleden";if(s<86400)return Math.floor(s/3600)+" uur geleden";if(s<604800)return Math.floor(s/86400)+" d geleden";return new Date(ms).toLocaleDateString("nl-NL",{day:"numeric",month:"short",year:"numeric"})}
+function fdate(d,t){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return "";var x=new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return x+(t&&/^\d{2}:\d{2}$/.test(t)?" om "+t:"")}
 function ftime(ms){return new Date(ms).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
 /* rollen: admin = gereedschap, owner = kroon */
 function roleIcon(u){return u&&u.admin===true?(u.owner===true?"\uD83D\uDC51":"\uD83D\uDEE0\uFE0F"):""}
@@ -405,7 +409,7 @@ function msg(e){var c=(e&&e.code)||"";
  if(c==="permission-denied"||c==="firestore/permission-denied")return "Opslaan is niet toegestaan. Controleer de Firestore-regels.";
  if(c==="auth/requires-recent-login")return "Log opnieuw in en probeer het nog eens.";
  return "Er ging iets mis. Probeer het opnieuw."}
-function tab(t){var l=t==="l";$("fl").hidden=!l;$("fr").hidden=l;$("tbl").setAttribute("aria-pressed",l);$("tbr").setAttribute("aria-pressed",!l);$("at").textContent=l?"Inloggen":"Account maken";$("as").textContent=l?"Welkom terug! Log in om verder te gaan.":"Maak een account om mee te doen met Topscorers."}
+function tab(t){var l=t==="l";$("fl").hidden=!l;$("fr").hidden=l;$("tbl").setAttribute("aria-pressed",l);$("tbr").setAttribute("aria-pressed",!l);$("at").textContent=l?"Inloggen":"Account maken";$("as").textContent=l?"Welkom terug! Log in om verder te gaan.":"Maak een account om mee te doen met RVST."}
 function openAuth(t){tab(t);$("el").textContent=auth?"":fbMsg;$("er").textContent=auth?"":fbMsg;$("auth").showModal()}
 
 /* toast */
@@ -473,7 +477,7 @@ $("tAll").onclick=function(){setTab("all")};$("tSav").onclick=function(){setTab(
 function shown(){return EV.filter(function(e){return (!tagF||(e.tags||[]).indexOf(tagF)>-1)&&(tab_!=="saved"||SAVED[e.id])})}
 function renderFeed(force){
  var box=$("feed"),list=shown();
- var key=JSON.stringify(list.map(function(e){return [e.id,e.title,e.desc,(e.img||"").length,e.tags]}))+isOwner()+isAdmin()+(CU?CU.uid:"")+tab_+tagF;
+ var key=JSON.stringify(list.map(function(e){return [e.id,e.title,e.desc,(e.img||"").length,e.tags,e.date,e.time]}))+isOwner()+isAdmin()+(CU?CU.uid:"")+tab_+tagF;
  if(!force&&key===FEEDKEY){updateAll();return}
  FEEDKEY=key;box.textContent="";CARDS={};
  if(!CU||!docLoaded||!allowed())return;
@@ -490,10 +494,11 @@ function renderFeed(force){
 function card(e){
  var c=h("article","ev");c.id="e-"+e.id;var R={el:c};CARDS[e.id]=R;
  var hd=h("div","evh"),lg=h("img");lg.src="logo.png";lg.alt="";
- var who=h("div");who.append(h("b",null,"Topscorers Landsingerland"),h("small",null,(e.ms?ago(e.ms):"")));
+ var who=h("div");who.append(h("b",null,"RVST"),h("small",null,(e.ms?ago(e.ms):"")));
  hd.append(lg,who);c.appendChild(hd);
  if(evImgOk(e.img)){var w=h("div","evi"),im=h("img");im.src=e.img;im.alt=e.title||"Evenement";im.loading="lazy";w.appendChild(im);c.appendChild(w)}
  var b=h("div","evb");b.appendChild(h("h3",null,e.title||""));
+ if(e.date&&fdate(e.date,e.time))b.appendChild(h("p","evdate","\uD83D\uDCC5 "+fdate(e.date,e.time)));
  if(e.desc){var d=h("p","evd",e.desc);b.appendChild(d);
   if(e.desc.length>180||e.desc.split("\n").length>4){d.classList.add("clamp");var m=h("button","more","Meer lezen");m.type="button";m.onclick=function(){var cl=d.classList.toggle("clamp");m.textContent=cl?"Meer lezen":"Minder"};b.appendChild(m)}}
  if((e.tags||[]).length){var tg=h("div","tags");e.tags.forEach(function(t){tg.appendChild(h("span","tag",t))});b.appendChild(tg)}
@@ -542,8 +547,10 @@ function toggleSave(e,x){
  else setDoc(doc(db,"saves",id),{eid:e.id,uid:CU.uid,ms:Date.now()}).then(function(){toast("Opgeslagen. Je vindt het onder Opgeslagen.")}).catch(function(){toast("Opslaan is niet gelukt. Controleer de Firestore-regels.")})
 }
 function share(e){
- var url=location.href.split("#")[0]+"#e-"+e.id,data={title:e.title||"Topscorers Landsingerland",text:e.title||"",url:url};
- function copy(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){toast("Link gekopieerd.")},function(){toast(url)});else toast(url)}
+ var url=location.href.split("#")[0]+"#e-"+e.id,when=e.date?fdate(e.date,e.time):"",ds=(e.desc||"").replace(/\s+/g," ").trim();
+ if(ds.length>140)ds=ds.slice(0,137)+"…";
+ var text=[e.title||"RVST",when?"\uD83D\uDCC5 "+when:"",ds].filter(Boolean).join("\n"),data={title:e.title||"RVST",text:text,url:url};
+ function copy(){var all=text+"\n"+url;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(all).then(function(){toast("Link gekopieerd.")},function(){toast(url)});else toast(url)}
  if(navigator.share)navigator.share(data).catch(function(x){if(x&&x.name!=="AbortError")copy()});else copy()
 }
 function addComment(e,R){
@@ -589,11 +596,17 @@ $("cFb").onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f
  withLoad("img","Foto verwerken…",readEvImg(f)).then(setCompPhoto).catch(function(){$("cE").textContent="Deze foto kon niet gelezen worden. Kies een andere foto."})};
 $("cf").onsubmit=function(ev){ev.preventDefault();
  if(!isOwner()||!db)return;
- var t=$("cT").value.trim(),d=$("cD").value.trim();
+ var t=$("cT").value.trim(),d=$("cD").value.trim(),dt=$("cDt").value,tm=$("cTm").value;
  if(!t){$("cE").textContent="Vul een titel in.";return}
- var data={title:t.slice(0,80),desc:d.slice(0,1500),tags:TAGS.filter(function(x){return CSEL[x]}),ms:Date.now(),by:CU.uid,byName:myName()};
+ if(!dt){$("cE").textContent="Kies een datum voor het evenement.";return}
+ var data={title:t.slice(0,80),desc:d.slice(0,1500),tags:TAGS.filter(function(x){return CSEL[x]}),ms:Date.now(),by:CU.uid,byName:myName(),date:dt};
+ if(tm)data.time=tm;
  if(CPH)data.img=CPH;
- withLoad("pub","Evenement plaatsen…",setDoc(doc(collection(db,"events")),data)).then(function(){$("comp").close();toast("Evenement geplaatst.");window.scrollTo({top:$("feedTop").offsetTop-80,behavior:"smooth"})}).catch(function(x){$("cE").textContent=msg(x)})
+ withLoad("pub","Evenement plaatsen…",setDoc(doc(collection(db,"events")),data)).then(function(){$("comp").close();toast("Evenement geplaatst. Gebruikers krijgen een melding.");
+  var nt="Nieuw evenement: "+t+" op "+fdate(dt,tm)+". Kijk snel op de website!";
+  setDoc(doc(collection(db,"notifications")),{text:nt,all:true,to:[],createdMs:Date.now(),by:CU.uid,byName:myName()}).catch(function(){});
+  try{window.dispatchEvent(new CustomEvent("rvst-new-event",{detail:{text:nt}}))}catch(x){}
+  window.scrollTo({top:$("feedTop").offsetTop-80,behavior:"smooth"})}).catch(function(x){$("cE").textContent=msg(x)})
 };
 
 /* ===== PROFIEL ===== */
@@ -603,9 +616,9 @@ function showProf(){
  var add=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;n.textContent=x;pf.appendChild(n);return n};
  add("div","idh","MIJN PROFIEL");
  phSet(add("div","avb",""),u.photo,ini(u.first+" "+u.last));
- add("h2","",(roleIcon(u)?roleIcon(u)+" ":"")+u.first+" "+u.last).id="pt";
+ add("h2","",(roleIcon(u)?roleIcon(u)+" ":"")+(u.first+" "+(u.last||"")).trim()).id="pt";
  if(roleName(u))add("span","role",roleIcon(u)+" "+roleName(u));
- [["Naam",u.first],["Achternaam",u.last],["Rugnummer",nT(u.num)],["Voetbal.nl",u.voetbalnl||"-"],["Leeftijd",aT(u.age)],["E-mail",u.email]].forEach(function(x){var r=add("div","pr","");[x[0],x[1]].forEach(function(t){var s=document.createElement("span");s.textContent=t;r.appendChild(s)})});
+ [["Gebruikersnaam",u.first],["Achternaam",u.last||"-"],["Rugnummer",nT(u.num)],["Voetbal.nl",u.voetbalnl||"-"],["Leeftijd",aT(u.age)],["E-mail",u.email]].forEach(function(x){var r=add("div","pr","");[x[0],x[1]].forEach(function(t){var s=document.createElement("span");s.textContent=t||"-";r.appendChild(s)})});
  var sb=add("button","sec","Opgeslagen evenementen ("+Object.keys(SAVED).filter(function(k){return EV.some(function(e){return e.id===k})}).length+")");sb.style.marginTop="8px";
  sb.onclick=function(){$("prof").close();setTab("saved");$("feedTop").scrollIntoView({behavior:"smooth"})};
  pushUi(add,u);
@@ -662,11 +675,11 @@ function editProf(){
   file.value=""};
  del.onclick=function(){PHOTO="";phSet(av,"",ints)};
  pr.appendChild(pick);pr.appendChild(del);fm.appendChild(pr);fm.appendChild(file);
- fld("first","Naam","text",u.first,false,"given-name");
- fld("last","Achternaam","text",u.last,false,"family-name");
+ fld("first","Gebruikersnaam","text",u.first,false,"nickname");
+ fld("last","Achternaam (niet verplicht)","text",u.last||"",false,"family-name");
  var rn=fld("num","Rugnummer (niet verplicht)","number",u.num,false);rn.min="1";rn.max="99";
  var ra=fld("age","Leeftijd (niet verplicht)","number",u.age,false);ra.min="5";ra.max="99";
- fld("vnl","Voetbal.nl accountnaam","text",u.voetbalnl||"",true,"off");
+ fld("vnl","Voetbal.nl accountnaam (niet verplicht)","text",u.voetbalnl||"",true,"off");
  fld("mail","E-mail","email",u.email||"",true,"email");
  fld("pw","Huidig wachtwoord (alleen nodig als je je e-mail wijzigt)","password","",true,"current-password");
  fm.appendChild(err);
@@ -678,11 +691,11 @@ function editProf(){
  fm.onsubmit=function(e){e.preventDefault();
   var g=function(k){return inputs[k].value.trim()};
   var nv={first:g("first"),last:g("last"),num:g("num")?+g("num"):null,voetbalnl:g("vnl"),age:g("age")?+g("age"):null},mail=g("mail");
-  if(!nv.first||!nv.last||!nv.voetbalnl||!mail){err.textContent="Vul je naam, achternaam, voetbal.nl naam en e-mail in.";return}
+  if(!nv.first||!mail){err.textContent="Vul je gebruikersnaam en e-mail in.";return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent="Dit e-mailadres lijkt niet te kloppen.";return}
   if(nv.num!==null&&!(nv.num>=1&&nv.num<=99&&nv.num%1===0)){err.textContent="Rugnummer moet tussen 1 en 99 liggen.";return}
   if(nv.age!==null&&!(nv.age>=5&&nv.age<=99&&nv.age%1===0)){err.textContent="Leeftijd moet tussen 5 en 99 liggen.";return}
-  var LB={first:"Naam",last:"Achternaam",num:"Rugnummer",voetbalnl:"Voetbal.nl",age:"Leeftijd"},ch={},det=[];
+  var LB={first:"Gebruikersnaam",last:"Achternaam",num:"Rugnummer",voetbalnl:"Voetbal.nl",age:"Leeftijd"},ch={},det=[];
   Object.keys(nv).forEach(function(k){var o=u[k]==null?null:u[k];if(nv[k]!==o){ch[k]=nv[k];det.push(LB[k]+" \u2192 "+(nv[k]===null?"leeg":nv[k]))}});
   if(PHOTO!==undefined&&PHOTO!==(u.photo||"")){ch.photo=PHOTO;det.push(PHOTO?"Foto gewijzigd":"Foto verwijderd")}
   var newMail=mail.toLowerCase()!==String(u.email||"").toLowerCase();
@@ -725,17 +738,15 @@ $("fl").onsubmit=function(e){e.preventDefault();
   err.textContent=(x.code==="auth/invalid-credential"||x.code==="auth/wrong-password"||x.code==="auth/user-not-found")?"E-mail of wachtwoord klopt niet.":msg(x)})
 };
 $("fr").onsubmit=function(e){e.preventDefault();
- var v=function(i){return $(i).value.trim()},err=$("er"),em=v("re"),num=+v("rr"),age=+v("rl"),pw=$("rp").value;
+ var v=function(i){return $(i).value.trim()},err=$("er"),un=v("rn"),em=v("re"),pw=$("rp").value;
  if(!auth){err.textContent=fbMsg;return}
- if(!v("rn")||!v("ra")||!v("rv")||!em||!pw||!v("rr")||!v("rl")){err.textContent="Vul alle velden in.";return}
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent="Dit e-mailadres lijkt niet te kloppen.";return}
- if(!(num>=1&&num<=99&&num%1===0)){err.textContent="Rugnummer moet tussen 1 en 99 liggen.";return}
- if(!(age>=5&&age<=99&&age%1===0)){err.textContent="Leeftijd moet tussen 5 en 99 liggen.";return}
+ if(!un||!em||!pw){err.textContent="Vul alle velden in.";return}
+ if(un.length<2){err.textContent="Je gebruikersnaam moet minstens 2 tekens hebben.";return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent="Dit e-mailadres lijkt niet te kloppen. Verzin er gerust een, bijvoorbeeld naam@rvst.nl.";return}
  if(pw.length<8){err.textContent="Wachtwoord moet minstens 8 tekens hebben.";return}
  wantProf=true;
  withLoad("reg","Account maken…",createUserWithEmailAndPassword(auth,em,pw).then(function(c){
-  /* club blijft als leeg veld staan zodat je bestaande Firestore-regels en het adminpaneel gewoon blijven werken */
-  return setDoc(doc(db,"players",c.user.uid),{first:v("rn"),last:v("ra"),num:num,club:"",voetbalnl:v("rv"),age:age,goals:0,awards:0,approved:false}).then(function(){return setDoc(doc(db,"private",c.user.uid),{email:em})})
+  return setDoc(doc(db,"players",c.user.uid),{first:un.slice(0,30),last:"",num:null,club:"",voetbalnl:"",age:null,goals:0,awards:0,approved:false}).then(function(){return setDoc(doc(db,"private",c.user.uid),{email:em})})
  })).then(function(){$("fr").reset();err.textContent="";$("auth").close()}).catch(function(x){wantProf=false;err.textContent=msg(x)})
 };
 document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){b.closest("dialog").close()}});
@@ -808,8 +819,8 @@ renderLinks();
  gate();
 })();
 </script>
-<script type="module" src="preorder.js?v=20261129"></script>
-<script type="module" src="adminpanel.js?v=20261129"></script>
-<script type="module" src="community.js?v=20261129"></script>
+<script type="module" src="preorder.js?v=20261130"></script>
+<script type="module" src="adminpanel.js?v=20261130"></script>
+<script type="module" src="community.js?v=20261130"></script>
 </body>
 </html>
