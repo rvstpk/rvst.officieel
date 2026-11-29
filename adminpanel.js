@@ -85,6 +85,7 @@ html.pre-blocked #adm-fab{display:none!important}
 .ap-key{width:100%;margin-top:8px;font:inherit;font-size:.95rem;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:10px}
 .ap-chk{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:.95rem;cursor:pointer}
 .ap-chk input{width:20px;height:20px;accent-color:#ffd60a}
+.ap-qr{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.ap-qr button{font:600 .85rem Archivo,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 13px;cursor:pointer}.ap-qr button:hover{background:rgba(255,255,255,.22)}.ap-qr select{width:100%;margin-bottom:2px}.ap-qn{display:block;margin-top:4px;font-size:.82rem;color:#ffeeb0}
 .ap-link{margin-top:6px;background:none;border:0;color:#ffe27a;font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;padding:0}
 .ap-lock{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.35);font-size:.86rem;line-height:1.4;color:#ffeeb0;text-align:center}
 .ap-ms{display:block;min-height:1.1em;margin-top:5px;text-align:center;font-size:.8rem;opacity:.85}
@@ -117,7 +118,7 @@ const getKey=()=>{try{return localStorage.getItem(KEYNAME)||""}catch(e){return "
 const setKey=v=>{try{v?localStorage.setItem(KEYNAME,v):localStorage.removeItem(KEYNAME)}catch(e){}};
 const pushReady=()=>!!(PUSH_URL||getKey());
 async function sendPush(text,all,to){
- const title="Topscorers Landsingerland";
+ const title="RVST";
  try{
   let r,j;
   if(PUSH_URL){
@@ -146,7 +147,7 @@ const ap=document.createElement("dialog");ap.id="adminp";document.body.appendChi
 const nt=document.createElement("dialog");nt.id="notif";document.body.appendChild(nt);
 
 /* ---------- state ---------- */
-let DRAFT="",LASTST="",db,auth,uid=null,ME=null,ALL=[],EM={},HIST=[],tab="req",mode="all",SEL=new Set(),filter="",subs=[],lastSeen=0,A=[],B=[],seen=new Set();
+let DRAFT="",LASTST="",db,auth,uid=null,ME=null,ALL=[],EM={},HIST=[],EVT=[],tab="req",mode="all",SEL=new Set(),filter="",subs=[],lastSeen=0,A=[],B=[],seen=new Set();
 let EV=[],evF="",usrF="";const USROPEN=new Set();
 const CLUBS_A=["TOGB","CVV","BVCB","SOCCERBOYS"],ADMCLUB="\uD83D\uDEE0\uFE0F";   /* ADMCLUB = alleen-admin club (gereedschap-emoji) */
 const EVL={login:"Ingelogd",card:"Kaart bekeken",zoek:"Zocht",profiel:"Profiel geopend",bewerkt:"Profiel bewerkt",beheer:"Beheer"};
@@ -202,6 +203,23 @@ function renderReq(body){
 function renderMsg(body){
  body.appendChild(h("h3",null,"Gebruikers melding sturen"));
  body.appendChild(h("p","ap-sum","In het kort: schrijf in je eigen woorden een melding en stuur die naar één gebruiker, meerdere gebruikers of de hele website. De melding komt live binnen. Was iemand niet actief, dan ziet hij of zij de melding zodra die weer op de website is."));
+ {
+  const dd=(d,t)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return "";return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(t&&/^\d{2}:\d{2}$/.test(t)?" om "+t:"")};
+  const today=new Date().toISOString().slice(0,10);
+  const evs=[...EVT].sort((a,b)=>{const ua=(a.date||"")>=today,ub=(b.date||"")>=today;if(ua!==ub)return ua?-1:1;return ua?String(a.date||"").localeCompare(String(b.date||"")):(b.ms||0)-(a.ms||0)});
+  body.appendChild(h("label",null,"Sneltoetsen"));
+  const qr=h("div","ap-qr"),note=h("small","ap-qn","");
+  const sel=h("select");sel.setAttribute("aria-label","Kies evenement");
+  evs.forEach(e=>{const o=h("option",null,(e.title||"Evenement")+(e.date?" · "+dd(e.date):""));o.value=e.id;sel.appendChild(o)});
+  if(evs.length)qr.appendChild(sel);
+  const fill=t=>{DRAFT=t;const ta=document.getElementById("ap-text");ta.value=t;ta.dispatchEvent(new Event("input"));mode="all";note.textContent="Je kunt de tekst nog aanpassen voor je verstuurt."};
+  const cur=()=>evs.find(e=>e.id===sel.value)||evs[0];
+  const q=(label,fn)=>{const b=h("button",null,label);b.type="button";b.onclick=()=>{note.textContent="";fn()};qr.appendChild(b)};
+  q("\uD83D\uDCC5 Datum reminder",()=>{const e=cur();if(!e){note.textContent="Er zijn nog geen evenementen.";return}fill("Herinnering: "+(e.title||"evenement")+(e.date?" is op "+dd(e.date,e.time):"")+". Zet het in je agenda!")});
+  q("\uD83C\uDD95 Nieuw evenement",()=>{const e=cur();if(!e){note.textContent="Er zijn nog geen evenementen.";return}fill("Nieuw evenement: "+(e.title||"")+(e.date?" op "+dd(e.date,e.time):"")+". Kijk snel op de website!")});
+  q("\uD83D\uDD04 Website-update",()=>fill("De website van RVST is bijgewerkt! Ververs de pagina om de nieuwste versie te zien."));
+  body.appendChild(qr);body.appendChild(note);
+ }
  body.appendChild(Object.assign(h("label",null,"Je bericht (in je eigen woorden)"),{htmlFor:"ap-text"}));
  const ta=h("textarea");ta.id="ap-text";ta.maxLength=1000;ta.value=DRAFT;ta.placeholder="Bijvoorbeeld: Goed bezig! Morgen worden de nieuwe doelpunten bijgewerkt.";body.appendChild(ta);
  const cnt=h("small","ap-cnt",DRAFT.length+" / 1000");ta.oninput=()=>{DRAFT=ta.value;cnt.textContent=ta.value.length+" / 1000"};body.appendChild(cnt);
@@ -396,7 +414,7 @@ if(pf){const clean=()=>[...pf.children].forEach(el=>{if(el.classList.contains("p
 function start(){
  const app=getApp();db=getFirestore(app);auth=getAuth(app);
  onAuthStateChanged(auth,async u=>{
-  subs.forEach(f=>f());subs=[];uid=u?u.uid:null;ME=null;adminSubs=false;ALL=[];EM={};HIST=[];EV=[];A=[];B=[];seen=new Set();shown=[];SEL.clear();
+  subs.forEach(f=>f());subs=[];uid=u?u.uid:null;ME=null;adminSubs=false;ALL=[];EM={};HIST=[];EV=[];EVT=[];A=[];B=[];seen=new Set();shown=[];SEL.clear();
   if(ap.open)ap.close();if(nt.open)nt.close();renderBadge();
   if(!u)return;
   let ls=Date.parse((u.metadata&&u.metadata.creationTime)||0)||0;
@@ -411,6 +429,7 @@ function start(){
    subs.push(onSnapshot(collection(db,"players"),s=>{ALL=map(s);renderBadge()},()=>{}));
    subs.push(onSnapshot(collection(db,"private"),s=>{EM={};s.docs.forEach(x=>EM[x.id]=x.data().email);renderBadge()},()=>{}));
    subs.push(onSnapshot(collection(db,"notifications"),s=>{HIST=map(s);refreshPanel()},()=>{}));
+   subs.push(onSnapshot(query(collection(db,"events"),orderBy("ms","desc")),s=>{EVT=map(s)},()=>{}));
    subs.push(onSnapshot(query(collection(db,"activity"),orderBy("ms","desc"),limit(300)),s=>{EV=map(s);refreshPanel()},()=>{}));
   };
   subs.push(onSnapshot(doc(db,"players",u.uid),d=>{
@@ -420,4 +439,5 @@ function start(){
   },()=>{}));
  });
 }
+window.addEventListener("rvst-new-event",e=>{const t=e.detail&&e.detail.text;if(t&&isAdmin()&&pushReady())sendPush(t,true,[]).catch(()=>{})});
 let tries=0;(function wait(){if(getApps().length)start();else if(tries++<150)setTimeout(wait,100)})();
