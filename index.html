@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Topscorers Landsingerland</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4a6cff">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Topscorers">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#4a6cff;--blue2:#2f4bd6;--navy:#0c1233;--gold:#f5c24a;--gold2:#e0a526;--red:#ff2d2d;--muted:#5d668f;--line:#dfe4ff;--soft:#f3f5ff;
+/* variabelen die adminpanel.js en community.js gebruiken: nu vlak (geen glas) */
+--glass-spec:linear-gradient(transparent,transparent);--glass-bg:#0c1233;--glass-sh:0 8px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;min-height:100vh;font-family:Archivo,system-ui,sans-serif;color:#fff;background:radial-gradient(900px 520px at 8% -8%,#7d94ff,transparent 62%),radial-gradient(800px 520px at 100% 0,#2f4bd6,transparent 58%),#4a6cff;background-attachment:fixed}
+button,input,select,textarea{font:inherit}
+a{color:inherit}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.locked main,body.locked .hero,body.locked footer{filter:blur(10px);pointer-events:none;user-select:none}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i.f{fill:currentColor;stroke:none}
+
+/* ===== LOADING SCREEN ===== */
+#boot-overlay{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;background:radial-gradient(700px 500px at 50% 30%,#7d94ff,transparent 65%),#4a6cff}
+#boot-overlay.active{display:flex}
+.ld-logo{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.ld-logo img{width:112px;height:112px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px var(--gold),0 18px 40px rgba(12,18,51,.45);animation:ldPop 1.2s ease-in-out infinite alternate}
+.ld-logo::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite}
+#boot-overlay h2{margin:0;font:800 1.25rem/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center}
+#ldt{margin:0;font-weight:600;opacity:.9}
+.ld-bar{display:none;width:min(260px,70vw);height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
+.ld-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--gold)}
+#boot-overlay.splash .ld-bar{display:block}
+#boot-overlay.splash .ld-bar i{animation:fill 5s linear forwards}
+@keyframes fill{to{width:100%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ldPop{to{transform:scale(1.06)}}
+
+/* ===== TOPBALK ===== */
+.tb{position:sticky;top:10px;z-index:30;display:flex;align-items:center;gap:8px;width:min(1100px,calc(100% - 20px));margin:10px auto 0;padding:8px 8px 8px 10px;border-radius:999px;background:#fff;color:var(--navy);box-shadow:0 10px 28px rgba(12,18,51,.3)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;min-width:0}
+.brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--gold)}
+.brand b{display:block;font-weight:800;line-height:1.05}
+.brand small{display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
+.tb nav{display:flex;gap:2px}
+.tb nav a{padding:9px 14px;border-radius:999px;text-decoration:none;font-weight:700;font-size:.92rem}
+.tb nav a:hover{background:var(--soft)}
+.acc{padding:11px 18px;border-radius:999px;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:.92rem;cursor:pointer;white-space:nowrap}
+.plus{display:none;width:44px;height:44px;border-radius:50%;border:0;place-items:center;background:var(--gold);color:var(--navy);cursor:pointer;box-shadow:0 4px 12px rgba(224,165,38,.5);transition:transform .2s}
+.plus.on{display:grid}
+.plus:hover{transform:rotate(90deg) scale(1.06)}
+.plus .i{width:26px;height:26px;stroke-width:2.6}
+@media (max-width:760px){.tb nav{display:none}}
+
+/* ===== HERO ===== */
+.hero{width:min(1100px,calc(100% - 28px));margin:34px auto 10px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px}
+.hero .eb{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.2);font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+.hero h1{margin:14px 0 10px;font:800 clamp(2.2rem,6.4vw,4.4rem)/1 Archivo,sans-serif;letter-spacing:-.02em}
+.hero h1 span{color:var(--gold)}
+.hero p{margin:0;max-width:520px;font-size:1.08rem;line-height:1.5;opacity:.94}
+.hero .art{position:relative;width:clamp(120px,24vw,260px);aspect-ratio:1}
+.hero .art img{width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px var(--gold),0 30px 60px rgba(12,18,51,.45);animation:float 5s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-10px) rotate(-2deg)}}
+.socs{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.socs:empty{display:none}
+.soc{display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:999px;border:0;text-decoration:none;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(12,18,51,.28);transition:transform .2s}
+.soc:hover{transform:translateY(-2px)}
+.soc.tt{background:#000}.soc.yt{background:#f00}.soc.wa2{background:#1fae54}
+.soc.add{background:transparent;border:2px dashed rgba(255,255,255,.7);box-shadow:none}
+.soc.edit{background:#fff;color:var(--navy)}
+.fc .soc.add{color:var(--navy);border-color:#b9c3ff}
+.fc .soc.edit{background:var(--soft);box-shadow:none;border:1px solid var(--line)}
+@media (max-width:640px){.hero{grid-template-columns:1fr;text-align:left}.hero .art{order:-1;width:112px}}
+
+/* ===== FEED ===== */
+main{width:min(680px,calc(100% - 20px));margin:0 auto;padding:18px 0 40px}
+.fbar{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.seg{display:flex;padding:5px;border-radius:999px;background:rgba(12,18,51,.28);width:max-content;max-width:100%}
+.seg button{border:0;background:transparent;color:#fff;font-weight:700;padding:9px 18px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 15px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:700;font-size:.9rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.ev{margin-bottom:20px;border-radius:26px;background:#fff;color:var(--navy);box-shadow:0 16px 40px rgba(12,18,51,.32);overflow:hidden;animation:rise .45s ease both}
+.ev.hl{box-shadow:0 0 0 4px var(--gold),0 16px 40px rgba(12,18,51,.32)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.evh{display:flex;align-items:center;gap:11px;padding:14px 16px 10px}
+.evh img{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--gold)}
+.evh b{display:block;font-weight:800}
+.evh small{color:var(--muted);font-weight:600}
+.evi{background:var(--soft);display:grid;place-items:center}
+.evi img{display:block;width:100%;height:auto;max-height:82vh;object-fit:contain}
+.evb{padding:14px 18px 6px}
+.evb h3{margin:0 0 6px;font:800 1.3rem/1.2 Archivo,sans-serif;overflow-wrap:anywhere}
+.evd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;color:#2b3358}
+.evd.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.more{border:0;background:none;color:var(--blue2);font-weight:700;padding:4px 0;cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--blue2);font-weight:700;font-size:.8rem;border:1px solid var(--line)}
+.acts{display:flex;align-items:center;gap:4px;padding:8px 10px 12px}
+.ab{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:0;border-radius:999px;background:none;color:var(--navy);font-weight:700;cursor:pointer;transition:background .2s,transform .2s}
+.ab:hover{background:var(--soft)}
+.ab.on.lk{color:var(--red)}.ab.on.sv{color:var(--blue2)}
+.ab.on .i{fill:currentColor}
+.ab.pop .i{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.ab.sp{margin-left:auto}
+.ab.del{color:var(--red)}
+.cx{border-top:1px solid var(--line);padding:12px 16px 16px;background:#fafbff}
+.cx[hidden]{display:none}
+.cxl{display:grid;gap:10px;margin-bottom:12px}
+.cxi{padding:10px 13px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.cxi b{font-weight:800}.cxi small{color:var(--muted);margin-left:6px}
+.cxi p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cxi button{float:right;border:0;background:none;color:var(--red);cursor:pointer;font-weight:700;font-size:.8rem}
+.cxe{color:var(--muted);margin:0 0 10px}
+.cxf{display:flex;gap:8px}
+.cxf input{flex:1;min-width:0}
+.cxf button{flex:none;width:46px;border-radius:50%;border:0;background:var(--gold);color:var(--navy);cursor:pointer;display:grid;place-items:center}
+.empty{padding:34px 20px;border-radius:26px;background:rgba(255,255,255,.16);text-align:center;font-weight:600;line-height:1.5}
+.empty b{display:block;font:800 1.3rem Archivo,sans-serif;margin-bottom:6px}
+
+/* ===== FORMULIEREN & DIALOGEN ===== */
+.ad input:not([type=checkbox]):not([type=radio]),.ad select,.ad textarea,.cxf input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft);color:var(--navy)}
+.ad input:focus,.ad select:focus,.ad textarea:focus,.cxf input:focus{outline:3px solid rgba(74,108,255,.35);border-color:var(--blue)}
+.ad textarea{resize:vertical;min-height:110px}
+.ad label{display:grid;gap:6px;font-weight:700;font-size:.85rem;color:var(--navy)}
+[hidden]{display:none!important}
+dialog.ad,dialog.wip{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:0;border-radius:28px;background:#fff;color:var(--navy);box-shadow:0 30px 80px rgba(12,18,51,.5);overflow-y:auto;margin:auto}
+dialog.ad::backdrop,dialog.wip::backdrop{background:rgba(12,18,51,.72)}
+dialog.ad[open],dialog.wip[open]{animation:rise .3s ease both}
+.ad{padding:28px 22px 22px}
+.ad h2{margin:0 0 14px;font:800 1.6rem Archivo,sans-serif}
+.x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--navy);font-size:1.4rem;line-height:1;cursor:pointer;z-index:2}
+#fl,#fr,#cf,#lf,.tf{display:grid;gap:14px}
+#fr,.tf{grid-template-columns:1fr 1fr}
+.w{grid-column:1/-1}
+.err{margin:0;color:#d4182f;font-weight:600;min-height:1em}
+.go,.sec,.dn{padding:13px 20px;border-radius:999px;font-weight:800;cursor:pointer;border:2px solid transparent;text-align:center;text-decoration:none}
+.go{background:var(--gold);color:var(--navy);box-shadow:0 6px 16px rgba(224,165,38,.45)}
+.go:disabled,.sec:disabled{opacity:.6;cursor:wait}
+.sec{background:#fff;color:var(--navy);border-color:var(--line)}
+.dn{background:#fff;color:var(--red);border-color:var(--red)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns>*{flex:1}
+.tg{display:flex;padding:5px;border-radius:999px;background:var(--soft);margin-bottom:16px}
+.tg button{flex:1;border:0;background:transparent;padding:10px;border-radius:999px;font-weight:800;color:var(--muted);cursor:pointer}
+.tg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.pf{display:grid;gap:10px}
+.pf .idh{font-weight:800;letter-spacing:.14em;font-size:.78rem;color:var(--muted)}
+.pf h2{margin:0}
+.avb{width:92px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 2rem Archivo,sans-serif;color:#fff;background:var(--blue);box-shadow:0 0 0 3px var(--gold)}
+.role{display:inline-flex;width:max-content;padding:5px 12px;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;font-size:.85rem}
+.pr{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pr span:first-child{color:var(--muted)}.pr span:last-child{font-weight:700;text-align:right;overflow-wrap:anywhere}
+.pk{margin:4px 0;color:var(--muted);font-size:.9rem;line-height:1.45}
+.pq{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:16px;background:var(--soft)}
+.vw{border:0;border-radius:999px;padding:8px 14px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+input[type=file]{display:none}
+.tagpick{display:flex;flex-wrap:wrap;gap:8px}
+.tagpick .chip{border-color:var(--line);color:var(--navy)}
+.tagpick .chip[aria-pressed=true]{border-color:var(--gold)}
+#cPrev{display:none;width:100%;max-height:260px;object-fit:contain;border-radius:16px;background:var(--soft)}
+.wip{padding:28px 22px;text-align:center}.wip .hz{display:none}.wb{display:grid;gap:12px;justify-items:center}
+#toast{position:fixed;inset:auto 0 calc(24px + env(safe-area-inset-bottom,0px)) 0;margin:0 auto;width:max-content;max-width:calc(100% - 28px);padding:13px 20px;border:0;border-radius:18px;background:var(--navy);color:#fff;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+#toast.np{display:none}#toast.np.on{display:block}
+
+/* ===== FOOTER ===== */
+.ft{padding:20px 0 0}
+.fw{width:min(1100px,calc(100% - 20px));margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fc{padding:24px 24px 26px;border-radius:26px;background:#fff;color:var(--navy);box-shadow:0 16px 40px rgba(12,18,51,.28)}
+.fc.wide{grid-column:1/-1}
+.sh{margin:0 0 10px;font:800 1.35rem Archivo,sans-serif}
+.lead{margin:0 0 10px;line-height:1.55;color:#2b3358}
+.fc ul.pts{margin:10px 0 0;padding-left:20px;line-height:1.7}
+.tm{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.tm-empty{grid-column:1/-1;color:var(--muted)}
+.role-note{grid-column:1/-1;padding:10px 14px;border-radius:16px;background:var(--soft);font-weight:600;font-size:.9rem}
+.tmr{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+.tmr.owner{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,194,74,.6)}
+.tmr .avb{width:52px;font-size:1.3rem;flex:none;box-shadow:0 0 0 2px var(--gold)}
+.tmr b{display:block;font-weight:800;overflow-wrap:anywhere}.tmr small{color:var(--muted);font-weight:600}
+.slots{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 10px}
+.slots:empty{display:none}
+.slots li{position:relative;aspect-ratio:3/2;border-radius:16px}
+.slot-i{display:grid;place-items:center;padding:10px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 12px rgba(12,18,51,.1)}
+.slot-i img{max-width:100%;max-height:100%;object-fit:contain}
+.slot-x,.slot-l{position:absolute;top:-8px;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.85rem;line-height:1;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.slot-x{right:-8px;background:var(--red);font-size:1.1rem}.slot-l{left:-8px;background:var(--blue2)}
+.slot-a{border:2px dashed var(--line)}
+.slot-p{width:100%;height:100%;display:grid;place-items:center;font:800 2rem Archivo,sans-serif;color:var(--muted);cursor:pointer;background:none;border:0;border-radius:14px}
+.slot-p:hover{color:var(--navy);background:var(--soft)}
+.ftb{width:min(1100px,calc(100% - 20px));margin:16px auto 0;padding:18px 6px calc(96px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600;opacity:.92}
+@media (max-width:760px){.fw{grid-template-columns:1fr}.tm{grid-template-columns:1fr}#fr,.tf{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}#boot-overlay.splash .ld-bar i{width:100%}}
+
+/* modules (admin, berichten, wachtlijst) in dezelfde blauwe stijl, zonder glas */
+#adminp,#notif,#chatd{background:#0c1233!important;border:1px solid rgba(255,255,255,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#fff}
+#adminp::backdrop,#notif::backdrop,#chatd::backdrop{background:rgba(12,18,51,.75)!important;backdrop-filter:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+<symbol id="i-com" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+<symbol id="i-tt" viewBox="0 0 24 24"><path d="M16.6 3c.3 2.3 1.8 4 4.1 4.2v3.1c-1.5 0-2.9-.4-4.1-1.2v6.2c0 3.4-2.8 6.2-6.3 6.2S4 18.7 4 15.3s2.8-6.2 6.3-6.2c.3 0 .6 0 .9.1v3.2a3.1 3.1 0 1 0 2.2 3V3z"/></symbol>
+<symbol id="i-yt" viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800C22 15.200 22 12 22 12s0-3.200-.4-4.800zM10 15V9l5.200 3z"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm4.700 13.700c-.2.600-1.200 1.200-1.700 1.200-.5.100-1 .2-3.300-.7-2.800-1.200-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 1.900c.1.200.1.400 0 .5l-.4.600-.3.400c-.1.100-.3.300-.1.600.2.300.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.400-.2.600-.1l1.800.9c.3.100.5.200.5.300.1.100.1.600-.1 1.200z"/></symbol>
+</defs></svg>
+
+<div id="boot-overlay" class="active splash" popover="manual" role="status" aria-live="polite">
+<div class="ld-logo"><img src="icon-192.png" alt=""></div>
+<h2>Topscorers<br>Landsingerland</h2>
+<div class="ld-bar"><i></i></div>
+<p id="ldt">Even laden…</p>
+</div>
+
+<div class="tb" id="top"><a class="brand" href="#top" aria-label="Topscorers Landsingerland, naar boven"><img src="logo.png" alt=""><span><b>Topscorers</b><small>Landsingerland</small></span></a><nav aria-label="Naar sectie"><a href="#feedTop">Evenementen</a><a href="#info">Over ons</a><a href="#contact">Contact</a></nav><button class="plus" id="addEv" type="button" aria-label="Evenement toevoegen"><svg class="i"><use href="#i-plus"/></svg></button><button class="acc" id="acc">Inloggen</button></div>
+
+<header class="hero">
+<div><span class="eb">Ons TikTok-account</span>
+<h1>Battles, 1v1’s <span>&amp; meer</span></h1>
+<p>Alle evenementen van Topscorers Landsingerland op één plek. Like, reageer, deel en bewaar je favoriete evenementen.</p>
+<div class="socs" id="socH"></div></div>
+<div class="art"><img src="icon-512.png" alt="Topscorers Landsingerland"></div>
+</header>
+
+<main id="feedTop">
+<h2 class="vh">Evenementen</h2>
+<div class="fbar">
+<div class="seg" role="group" aria-label="Weergave"><button type="button" id="tAll" aria-pressed="true">Alle evenementen</button><button type="button" id="tSav" aria-pressed="false">Opgeslagen</button></div>
+<div class="chips" id="tagF" role="group" aria-label="Filter op tag"></div>
+</div>
+<div id="feed"></div>
+</main>
+
+<dialog id="auth" class="ad" aria-labelledby="at">
+<h2 id="at">Inloggen</h2>
+<div class="tg" role="group" aria-label="Kies"><button type="button" id="tbl" aria-pressed="true">Inloggen</button><button type="button" id="tbr" aria-pressed="false">Registreren</button></div>
+<form id="fl" novalidate>
+<label>E-mail<input id="le" type="email" autocomplete="email" required></label>
+<label>Wachtwoord<input id="lp" type="password" autocomplete="current-password" required></label>
+<p class="err" id="el" role="alert"></p>
+<button class="go" type="submit">Inloggen</button>
+</form>
+<form id="fr" novalidate hidden>
+<label>Naam<input id="rn" autocomplete="given-name" required></label>
+<label>Achternaam<input id="ra" autocomplete="family-name" required></label>
+<label>Rugnummer<input id="rr" type="number" min="1" max="99" inputmode="numeric" required></label>
+<label>Leeftijd<input id="rl" type="number" min="5" max="99" inputmode="numeric" required></label>
+<label class="w">Voetbal.nl accountnaam<input id="rv" autocomplete="off" required></label>
+<label class="w">E-mail<input id="re" type="email" autocomplete="email" required></label>
+<label class="w">Wachtwoord (minstens 8 tekens)<input id="rp" type="password" autocomplete="new-password" minlength="8" required></label>
+<p class="w pk">Beheerders kunnen zien wat je op de website doet (inloggen, profiel bewerken).</p>
+<p class="err w" id="er" role="alert"></p>
+<button class="go w" type="submit">Account maken</button>
+</form>
+</dialog>
+
+<dialog id="prof" class="ad" aria-labelledby="pt"><button class="x" data-close aria-label="Sluiten">×</button><div class="pf" id="pf"></div></dialog>
+<dialog id="rev" class="ad" aria-labelledby="revt"><button class="x" data-close aria-label="Sluiten">×</button><div class="pf" id="revc"></div></dialog>
+
+<dialog id="comp" class="ad" aria-labelledby="ct"><button class="x" data-close aria-label="Sluiten">×</button>
+<h2 id="ct">Nieuw evenement</h2>
+<form id="cf" novalidate>
+<label>Titel<input id="cT" maxlength="80" autocomplete="off" required></label>
+<label>Beschrijving<textarea id="cD" maxlength="1500"></textarea></label>
+<div><label for="cFb">Foto (elke maat)</label><div class="btns" style="margin-top:6px"><button type="button" class="sec" id="cPick">Foto kiezen</button><button type="button" class="sec" id="cDel" hidden>Foto weghalen</button></div><input type="file" id="cFb" accept="image/*"><img id="cPrev" alt="Voorbeeld" style="margin-top:10px"></div>
+<div><label>Tags</label><div class="tagpick" id="cTags" style="margin-top:6px"></div></div>
+<p class="err" id="cE" role="alert"></p>
+<button class="go" type="submit">Plaatsen</button>
+</form></dialog>
+
+<dialog id="lnk" class="ad" aria-labelledby="lt"><button class="x" data-close aria-label="Sluiten">×</button>
+<h2 id="lt">Social links</h2>
+<form id="lf" novalidate>
+<label>TikTok<input id="lTt" type="url" placeholder="https://www.tiktok.com/@jouwaccount" autocomplete="off"></label>
+<label>YouTube<input id="lYt" type="url" placeholder="https://www.youtube.com/@jouwkanaal" autocomplete="off"></label>
+<label>WhatsApp community<input id="lWa" type="url" placeholder="https://chat.whatsapp.com/…" autocomplete="off"></label>
+<p class="pk">Laat een veld leeg om die knop te verbergen. Links moeten met https:// beginnen.</p>
+<p class="err" id="lE" role="alert"></p>
+<button class="go" type="submit">Opslaan</button>
+</form></dialog>
+
+<div id="toast" popover="manual" role="status"><span></span></div>
+
+<dialog id="wip" class="wip" aria-labelledby="wipt"><div class="hz"></div><div class="wb"><h2 id="wipt"></h2><p id="wipp"></p><button class="go" type="button" id="wipok">Uitloggen</button></div><div class="hz"></div></dialog>
+
+<footer class="ft" id="info">
+<div class="fw">
+<section class="fc" aria-labelledby="ovh"><h2 class="sh" id="ovh">Over deze website</h2>
+<p class="lead">Dit is de website van ons TikTok-account Topscorers Landsingerland. Hier plaatsen we onze evenementen: 1v1’s, Penalty King Battles, 4 vakken spel en voet volley.</p>
+<p class="lead">Met een account kun je evenementen liken, delen, opslaan en erop reageren.</p></section>
+<section class="fc" aria-labelledby="team"><h2 class="sh" id="team">Het team</h2>
+<div class="tm" id="tm" aria-live="polite"><p class="tm-empty">De beheerders worden geladen.</p></div></section>
+<section class="fc" aria-labelledby="ch" id="contact"><h2 class="sh" id="ch">Neem contact met ons op</h2>
+<p class="lead">Stuur ons een bericht via de website. Je antwoord krijg je in hetzelfde venster.</p>
+<ul class="pts"><li>Vragen en ideeën voor evenementen</li><li>Bugs en problemen melden</li><li>Sponsor worden</li></ul></section>
+<section class="fc" aria-labelledby="sponsors"><h2 class="sh" id="sponsors">Sponsors</h2><p class="lead">Dankzij onze sponsors blijft de website gratis.</p>
+<ul class="slots" data-kind="sponsor"></ul><p class="lead">Sponsor worden? Stuur ons een bericht.</p></section>
+<section class="fc wide" aria-labelledby="sch"><h2 class="sh" id="sch">Volg ons</h2><div class="socs" id="socF" style="margin-top:6px"></div></section>
+</div>
+<div class="ftb"><span>© 2026 Topscorers Landsingerland</span><a href="#top">Naar boven</a></div>
+</footer>
+
+<script type="module">
+/* ===== PUSHMELDINGEN (OneSignal, gratis) =====
+   Vul hieronder je OneSignal App ID in (staat in OneSignal > Settings > Keys & IDs).
+   Het App ID is niet geheim. De REST API-sleutel zet je NOOIT in de website. */
+var OS_APP_ID="5133139a-03ca-487c-8fcb-3a964300c9f5";
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+function osReady(){return OS_APP_ID.indexOf("VUL-HIER")!==0}
+function osDo(fn){if(osReady())window.OneSignalDeferred.push(fn)}
+if(osReady()){
+ var osBase=location.pathname.replace(/[^\/]*$/,"");
+ window.OneSignalDeferred.push(function(OS){return OS.init({appId:OS_APP_ID,safari_web_id:"web.onesignal.auto.67c39979-7446-4274-a748-fcdf2406257a",serviceWorkerPath:osBase.slice(1)+"OneSignalSDKWorker.js",serviceWorkerParam:{scope:osBase},notifyButton:{enable:false},allowLocalhostAsSecureOrigin:true})});
+ var osS=document.createElement("script");osS.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";osS.defer=true;document.head.appendChild(osS);
+}
+var osTagKey="";
+function pushUi(add,u){
+ if(!osReady())return;
+ add("p","pk","Meldingen op je telefoon").style.marginTop="14px";
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(ios&&!app){add("p","pk","Op een iPhone werkt dit pas als je de website op je beginscherm zet: tik op Delen en kies Zet op beginscherm. Open de website daarna via dat icoon en zet de meldingen hier aan.");return}
+ var b=add("button","sec","Meldingen controleren…");b.disabled=true;
+ function paintBtn(){osDo(function(OS){
+  var on=!!(OS.Notifications.permission&&OS.User.PushSubscription.optedIn);
+  b.textContent=on?"Meldingen staan aan · tik om uit te zetten":"Meldingen aanzetten";b.disabled=false;
+  b.onclick=function(){
+   b.disabled=true;
+   var job=on?Promise.resolve(OS.User.PushSubscription.optOut()):Promise.resolve(OS.Notifications.requestPermission()).then(function(){
+    if(typeof Notification!=="undefined"&&Notification.permission==="denied"){toast("Meldingen zijn geblokkeerd. Zet ze aan in de instellingen van je browser.");return}
+    return OS.User.PushSubscription.optIn()});
+   job.then(paintBtn).catch(function(){b.disabled=false;toast("Meldingen aanzetten is niet gelukt.")});
+  }})}
+ paintBtn();
+ if(u&&u.admin===true){var a=add("a","pk","Pushmelding versturen via OneSignal \u2192");a.href="https://dashboard.onesignal.com/";a.target="_blank";a.rel="noopener";a.style.display="block"}
+}
+
+/* ====== FIREBASE-CONFIG ====== */
+const firebaseConfig={
+ apiKey:"AIzaSyBTHYRBCR02jlBcCdAwrSJ-xUH4Y9rAh70",
+ authDomain:"topscorerslandsingerland.firebaseapp.com",
+ projectId:"topscorerslandsingerland",
+ storageBucket:"topscorerslandsingerland.firebasestorage.app",
+ messagingSenderId:"403521878629",
+ appId:"1:403521878629:web:24f80f092de829068a648c"
+};
+let ok=firebaseConfig.apiKey!=="PLAK_HIER";
+let fbMsg=ok?"Even geduld, Firebase wordt geladen.":"Firebase is nog niet ingesteld.";
+let reauthenticateWithCredential,EmailAuthProvider,verifyBeforeUpdateEmail;
+let initializeApp,getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,getFirestore,collection,doc,setDoc,onSnapshot,query,where,updateDoc,getDoc,deleteDoc,orderBy,limit;
+
+var $=function(i){return document.getElementById(i)};
+function h(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+function ico(id,cls){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","i"+(cls?" "+cls:""));var u=document.createElementNS("http://www.w3.org/2000/svg","use");u.setAttribute("href","#"+id);s.appendChild(u);return s}
+function nT(n){return n?"#"+n:"-"}
+function aT(a){return a?a+" jaar":"-"}
+function ini(n){return String(n||"").trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase()||"?"}
+var PHRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+function phOk(x){return typeof x==="string"&&x.length<300000&&PHRE.test(x)}
+function evImgOk(x){return typeof x==="string"&&x.length<950000&&PHRE.test(x)}
+function phSet(el,src,txt){
+ if(phOk(src)){el.style.backgroundImage='url("'+src+'")';el.style.backgroundSize="cover";el.style.backgroundPosition="center";el.textContent=""}
+ else{el.style.backgroundImage="";el.textContent=txt}
+}
+function ago(ms){var s=(Date.now()-ms)/1000;if(s<60)return "zojuist";if(s<3600)return Math.floor(s/60)+" min geleden";if(s<86400)return Math.floor(s/3600)+" uur geleden";if(s<604800)return Math.floor(s/86400)+" d geleden";return new Date(ms).toLocaleDateString("nl-NL",{day:"numeric",month:"short",year:"numeric"})}
+function ftime(ms){return new Date(ms).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+/* rollen: admin = gereedschap, owner = kroon */
+function roleIcon(u){return u&&u.admin===true?(u.owner===true?"\uD83D\uDC51":"\uD83D\uDEE0\uFE0F"):""}
+function roleName(u){return u&&u.admin===true?(u.owner===true?"Hoofdbeheerder":"Beheerder"):""}
+
+/* ===== LOADING SCREEN: 5 seconden bij het openen, daarna alleen als er echt iets laadt ===== */
+var LD={},splash=true,PS="showPopover" in HTMLElement.prototype;
+function ldPaint(){
+ var o=$("boot-overlay"),keys=Object.keys(LD),on=splash||keys.length>0;
+ o.classList.toggle("active",on);o.classList.toggle("splash",splash);
+ $("ldt").textContent=splash?"Even laden…":(LD[keys[keys.length-1]]||"Laden…");
+ try{if(PS){var op=o.matches(":popover-open");if(on&&!op)o.showPopover();else if(!on&&op)o.hidePopover()}}catch(e){}
+}
+function ldOn(k,t){LD[k]=t||"Laden…";ldPaint()}
+function ldOff(k){delete LD[k];ldPaint()}
+function withLoad(k,t,p){ldOn(k,t);return Promise.resolve(p).finally(function(){ldOff(k)})}
+ldPaint();
+setTimeout(function(){splash=false;ldPaint();gate()},5000);
+
+/* ===== STATE ===== */
+var EV=[],LK={},COM={},SAVED={},LINKS={},tab_="all",tagF="",OPEN={},CARDS={},FEEDKEY="";
+var SUBS=[],dataOn=false,evLoaded=false,LAST={},TQ=[],TB=false;
+var PL=[],ALL=[],EM={},MYDOC=null,CU=null,wantProf=false,docLoaded=false,EDITING=false,PHOTO,authKnown=!ok,LG=false;
+var TAGS=["1v1","Penalty King Battles","4 vakken spel","voet volley"];
+var app=null,auth=null,db=null;
+
+function me(){if(!CU||!MYDOC)return null;return Object.assign({},MYDOC,{email:CU.email})}
+function isAdmin(){var u=me();return !!(u&&u.admin===true)}
+function isOwner(){var u=me();return !!(u&&u.admin===true&&u.owner===true)}
+function allowed(){var m=MYDOC;return !!(m&&(m.admin===true||(m.rejected!==true&&m.approved!==false)))}
+function myName(){var u=MYDOC||{};return ((u.first||"")+" "+(u.last||"")).trim()||"Gebruiker"}
+
+function paint(){var u=me();$("acc").textContent=CU?(u?((roleIcon(u)?roleIcon(u)+" ":"")+u.first):"Profiel"):"Inloggen";$("addEv").classList.toggle("on",isOwner()&&allowed());gate()}
+function gate(){
+ var locked=!CU||!(docLoaded&&allowed());document.body.classList.toggle("locked",locked);
+ if(splash)return;
+ if(!CU){if(!authKnown)return;if(!$("auth").open){tab("l");$("el").textContent=auth?"":fbMsg;$("er").textContent=auth?"":fbMsg;$("auth").showModal()}}
+ else if($("auth").open)$("auth").close()
+}
+function maybeWip(){var m=MYDOC;if(CU&&docLoaded&&m&&!allowed()){if(!$("wip").open){$("wipt").textContent=m.rejected?"Aanvraag afgewezen":"Je staat op de wachtlijst";$("wipp").textContent=m.rejected?"Je aanvraag is afgewezen. Neem contact op met de beheerder.":"Bedankt voor je registratie! Zodra een beheerder je goedkeurt, krijg je toegang.";$("wip").showModal()}}else if($("wip").open)$("wip").close()}
+function msg(e){var c=(e&&e.code)||"";
+ if(c==="auth/email-already-in-use")return "Er bestaat al een account met dit e-mailadres.";
+ if(c==="auth/weak-password")return "Kies een sterker wachtwoord (minstens 8 tekens).";
+ if(c==="auth/invalid-email")return "Dit e-mailadres lijkt niet te kloppen.";
+ if(c==="auth/too-many-requests")return "Te veel pogingen. Probeer het later opnieuw.";
+ if(c==="auth/network-request-failed")return "Geen verbinding. Probeer het opnieuw.";
+ if(c==="permission-denied"||c==="firestore/permission-denied")return "Opslaan is niet toegestaan. Controleer de Firestore-regels.";
+ if(c==="auth/requires-recent-login")return "Log opnieuw in en probeer het nog eens.";
+ return "Er ging iets mis. Probeer het opnieuw."}
+function tab(t){var l=t==="l";$("fl").hidden=!l;$("fr").hidden=l;$("tbl").setAttribute("aria-pressed",l);$("tbr").setAttribute("aria-pressed",!l);$("at").textContent=l?"Inloggen":"Account maken"}
+function openAuth(t){tab(t);$("el").textContent=auth?"":fbMsg;$("er").textContent=auth?"":fbMsg;$("auth").showModal()}
+
+/* toast */
+if(!PS)$("toast").classList.add("np");
+function toast(t){TQ.push(t);if(!TB){TB=true;try{PS?$("toast").showPopover():$("toast").classList.add("on")}catch(e){}nextToast()}}
+function nextToast(){var e=$("toast");if(!TQ.length){TB=false;try{PS?e.hidePopover():e.classList.remove("on")}catch(x){}return}e.firstChild.textContent=TQ.shift();setTimeout(nextToast,4500)}
+
+/* activiteit (voor het adminpaneel) */
+function logEv(t,d){if(!CU||!MYDOC||!db||!allowed()||(isAdmin()&&t!=="beheer"&&t!=="bewerkt"))return;var k=t+d,n=Date.now();if(LAST[k]&&n-LAST[k]<30000)return;LAST[k]=n;
+ setDoc(doc(collection(db,"activity")),{uid:CU.uid,name:myName(),type:t,detail:String(d||"").slice(0,200),ms:n}).catch(function(){})}
+
+/* ===== BEHEERDERS (footer) ===== */
+var ADK="";
+function renderAdmins(){
+ var box=$("tm");if(!box)return;
+ var seen={},as=[];
+ (PL||[]).concat(ALL||[]).forEach(function(u){if(u&&u.admin===true&&u.rejected!==true&&!seen[u.id]){seen[u.id]=1;as.push(u)}});
+ as.sort(function(a,b){return (b.owner===true)-(a.owner===true)||String(a.first||"").localeCompare(String(b.first||""),"nl")});
+ var key=JSON.stringify(as.map(function(u){return [u.id,u.first,u.last,u.owner===true,(u.photo||"").length]}));
+ if(key===ADK)return;ADK=key;
+ box.textContent="";
+ if(!as.length){box.appendChild(h("p","tm-empty","De beheerders worden geladen."));return}
+ box.appendChild(h("div","role-note","\uD83D\uDC51 Hoofdbeheerder plaatst de evenementen \u00B7 \uD83D\uDEE0\uFE0F Beheerders helpen mee"));
+ as.forEach(function(u){
+  var nm=((u.first||"")+" "+(u.last||"")).trim()||"Beheerder";
+  var r=h("div","tmr"+(u.owner===true?" owner":""));
+  var av=h("div","avb");phSet(av,u.photo,ini(nm));
+  var t=h("div");t.appendChild(h("b",null,roleIcon(u)+" "+nm));t.appendChild(h("small",null,roleName(u)));
+  r.append(av,t);box.appendChild(r);
+ });
+}
+renderAdmins();
+
+/* ===== SOCIAL LINKS (alleen owner past aan) ===== */
+var SOC=[{k:"tiktok",n:"TikTok",ic:"i-tt",c:"tt",inp:"lTt"},{k:"youtube",n:"YouTube",ic:"i-yt",c:"yt",inp:"lYt"},{k:"whatsapp",n:"WhatsApp community",ic:"i-wa",c:"wa2",inp:"lWa"}];
+var URLRE=/^https:\/\/[^\s]+$/i;
+function renderLinks(){
+ ["socH","socF"].forEach(function(id){
+  var box=$(id);box.textContent="";var own=isOwner();
+  SOC.forEach(function(s){
+   var u=LINKS[s.k];
+   if(URLRE.test(u||"")){var a=h("a","soc "+s.c);a.href=u;a.target="_blank";a.rel="noopener";a.append(ico(s.ic,"f"),document.createTextNode(s.n));box.appendChild(a)}
+   else if(own){var b=h("button","soc add");b.type="button";b.append(ico("i-plus"),document.createTextNode(s.n+"-link"));b.onclick=openLinks;box.appendChild(b)}
+  });
+  if(own&&id==="socF"){var e=h("button","soc edit");e.type="button";e.append(ico("i-pen"),document.createTextNode("Links aanpassen"));e.onclick=openLinks;box.appendChild(e)}
+ });
+}
+function openLinks(){if(!isOwner())return;SOC.forEach(function(s){$(s.inp).value=LINKS[s.k]||""});$("lE").textContent="";$("lnk").showModal()}
+$("lf").onsubmit=function(e){e.preventDefault();
+ if(!isOwner())return;var d={},bad=false;
+ SOC.forEach(function(s){var v=$(s.inp).value.trim();if(v&&!URLRE.test(v))bad=true;d[s.k]=v});
+ if(bad){$("lE").textContent="Links moeten met https:// beginnen.";return}
+ d.ms=Date.now();d.by=CU.uid;
+ withLoad("lnk","Links opslaan…",setDoc(doc(db,"settings","links"),d,{merge:true})).then(function(){$("lnk").close();toast("Links opgeslagen.")}).catch(function(x){$("lE").textContent=msg(x)})
+};
+
+/* ===== EVENEMENTEN ===== */
+function buildFilters(){
+ var box=$("tagF");box.textContent="";
+ TAGS.forEach(function(t){var b=h("button","chip",t);b.type="button";b.setAttribute("aria-pressed",tagF===t);b.onclick=function(){tagF=tagF===t?"":t;buildFilters();renderFeed(true)};box.appendChild(b)});
+}
+function setTab(t){tab_=t;$("tAll").setAttribute("aria-pressed",t==="all");$("tSav").setAttribute("aria-pressed",t==="saved");renderFeed(true)}
+$("tAll").onclick=function(){setTab("all")};$("tSav").onclick=function(){setTab("saved")};
+
+function shown(){return EV.filter(function(e){return (!tagF||(e.tags||[]).indexOf(tagF)>-1)&&(tab_!=="saved"||SAVED[e.id])})}
+function renderFeed(force){
+ var box=$("feed"),list=shown();
+ var key=JSON.stringify(list.map(function(e){return [e.id,e.title,e.desc,(e.img||"").length,e.tags]}))+isOwner()+isAdmin()+(CU?CU.uid:"")+tab_+tagF;
+ if(!force&&key===FEEDKEY){updateAll();return}
+ FEEDKEY=key;box.textContent="";CARDS={};
+ if(!CU||!docLoaded||!allowed())return;
+ if(!evLoaded)return;
+ if(!list.length){
+  var em=h("div","empty");
+  if(tab_==="saved")em.append(h("b",null,"Nog niets opgeslagen"),document.createTextNode("Tik op het bladwijzer-icoon bij een evenement om het hier te bewaren."));
+  else if(tagF)em.append(h("b",null,"Geen evenementen met deze tag"),document.createTextNode("Kies een andere tag of bekijk alle evenementen."));
+  else em.append(h("b",null,"Nog geen evenementen"),document.createTextNode(isOwner()?"Tik op de + bovenin om het eerste evenement te plaatsen.":"Kom snel terug, er komen binnenkort evenementen."));
+  box.appendChild(em);return}
+ list.forEach(function(e){box.appendChild(card(e))});
+ updateAll();openFromHash();
+}
+function card(e){
+ var c=h("article","ev");c.id="e-"+e.id;var R={el:c};CARDS[e.id]=R;
+ var hd=h("div","evh"),lg=h("img");lg.src="logo.png";lg.alt="";
+ var who=h("div");who.append(h("b",null,"Topscorers Landsingerland"),h("small",null,(e.ms?ago(e.ms):"")));
+ hd.append(lg,who);c.appendChild(hd);
+ if(evImgOk(e.img)){var w=h("div","evi"),im=h("img");im.src=e.img;im.alt=e.title||"Evenement";im.loading="lazy";w.appendChild(im);c.appendChild(w)}
+ var b=h("div","evb");b.appendChild(h("h3",null,e.title||""));
+ if(e.desc){var d=h("p","evd",e.desc);b.appendChild(d);
+  if(e.desc.length>180||e.desc.split("\n").length>4){d.classList.add("clamp");var m=h("button","more","Meer lezen");m.type="button";m.onclick=function(){var cl=d.classList.toggle("clamp");m.textContent=cl?"Meer lezen":"Minder"};b.appendChild(m)}}
+ if((e.tags||[]).length){var tg=h("div","tags");e.tags.forEach(function(t){tg.appendChild(h("span","tag",t))});b.appendChild(tg)}
+ c.appendChild(b);
+ var ac=h("div","acts");
+ function ab(cls,ic,txt,fn){var x=h("button","ab "+cls);x.type="button";x.append(ico(ic));var s=h("span",null,txt);x.appendChild(s);x.onclick=function(){fn(x)};ac.appendChild(x);return [x,s]}
+ var l=ab("lk","i-heart","0",function(x){toggleLike(e,x)});R.lk=l[0];R.lkN=l[1];
+ var cm=ab("cm","i-com","0",function(){OPEN[e.id]=!OPEN[e.id];R.cx.hidden=!OPEN[e.id];if(OPEN[e.id])R.inp.focus()});R.cmN=cm[1];
+ var sh=ab("sh","i-share","",function(){share(e)});sh[0].setAttribute("aria-label","Delen");
+ var sv=ab("sv sp","i-save","",function(x){toggleSave(e,x)});R.sv=sv[0];sv[0].setAttribute("aria-label","Opslaan");
+ l[0].setAttribute("aria-label","Like");cm[0].setAttribute("aria-label","Reacties");
+ if(isOwner()){var dl=ab("del","i-trash","",function(){delEv(e)});dl[0].setAttribute("aria-label","Evenement verwijderen")}
+ c.appendChild(ac);
+ var cx=h("div","cx");cx.hidden=!OPEN[e.id];R.cx=cx;
+ R.list=h("div","cxl");cx.appendChild(R.list);
+ var f=h("form","cxf");f.noValidate=true;R.inp=h("input");R.inp.maxLength=300;R.inp.placeholder="Schrijf een reactie…";R.inp.setAttribute("aria-label","Reactie");
+ var sb=h("button");sb.type="submit";sb.setAttribute("aria-label","Plaatsen");sb.appendChild(ico("i-send"));f.append(R.inp,sb);
+ f.onsubmit=function(ev){ev.preventDefault();addComment(e,R)};
+ cx.appendChild(f);c.appendChild(cx);return c;
+}
+function updateAll(){Object.keys(CARDS).forEach(updateCard)}
+function updateCard(id){
+ var R=CARDS[id];if(!R)return;var lk=LK[id]||{n:0,mine:false},cs=COM[id]||[];
+ R.lk.classList.toggle("on",!!lk.mine);R.lkN.textContent=lk.n;
+ R.sv.classList.toggle("on",!!SAVED[id]);
+ R.cmN.textContent=cs.length;
+ var sig=JSON.stringify(cs.map(function(x){return [x.id,x.text]}))+isAdmin();
+ if(R.sig!==sig){R.sig=sig;R.list.textContent="";
+  if(!cs.length)R.list.appendChild(h("p","cxe","Nog geen reacties. Wees de eerste!"));
+  cs.forEach(function(x){
+   var it=h("div","cxi"),hd=h("div");
+   if(CU&&(x.uid===CU.uid||isAdmin())){var d=h("button",null,"Verwijderen");d.type="button";d.onclick=function(){if(confirm("Reactie verwijderen?"))deleteDoc(doc(db,"comments",x.id)).catch(function(){toast("Verwijderen mislukt.")})};hd.appendChild(d)}
+   hd.append(h("b",null,(x.role?x.role+" ":"")+(x.name||"Gebruiker")),h("small",null,ago(x.ms||Date.now())));
+   it.append(hd,h("p",null,x.text||""));R.list.appendChild(it)});
+ }
+}
+function toggleLike(e,x){
+ if(!CU||!db)return;var id=e.id+"_"+CU.uid,mine=(LK[e.id]||{}).mine;
+ x.classList.add("pop");setTimeout(function(){x.classList.remove("pop")},400);
+ (mine?deleteDoc(doc(db,"likes",id)):setDoc(doc(db,"likes",id),{eid:e.id,uid:CU.uid,ms:Date.now()})).catch(function(){toast("Liken is niet gelukt. Controleer de Firestore-regels.")})
+}
+function toggleSave(e,x){
+ if(!CU||!db)return;var id=e.id+"_"+CU.uid;
+ x.classList.add("pop");setTimeout(function(){x.classList.remove("pop")},400);
+ if(SAVED[e.id])deleteDoc(doc(db,"saves",id)).catch(function(){toast("Opslaan is niet gelukt.")});
+ else setDoc(doc(db,"saves",id),{eid:e.id,uid:CU.uid,ms:Date.now()}).then(function(){toast("Opgeslagen. Je vindt het onder Opgeslagen.")}).catch(function(){toast("Opslaan is niet gelukt. Controleer de Firestore-regels.")})
+}
+function share(e){
+ var url=location.href.split("#")[0]+"#e-"+e.id,data={title:e.title||"Topscorers Landsingerland",text:e.title||"",url:url};
+ function copy(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){toast("Link gekopieerd.")},function(){toast(url)});else toast(url)}
+ if(navigator.share)navigator.share(data).catch(function(x){if(x&&x.name!=="AbortError")copy()});else copy()
+}
+function addComment(e,R){
+ var t=R.inp.value.trim();if(!t||!CU||!db)return;
+ R.inp.value="";
+ setDoc(doc(collection(db,"comments")),{eid:e.id,uid:CU.uid,name:myName(),role:roleIcon(MYDOC),text:t.slice(0,300),ms:Date.now()}).catch(function(){R.inp.value=t;toast("Reactie plaatsen is niet gelukt. Controleer de Firestore-regels.")})
+}
+function delEv(e){
+ if(!isOwner()||!confirm("Dit evenement verwijderen? Likes en reacties verdwijnen ook."))return;
+ var extra=[];
+ ((COM[e.id]||[]).forEach(function(x){extra.push(deleteDoc(doc(db,"comments",x.id)))}));
+ ((LK[e.id]||{ids:[]}).ids.forEach(function(i){extra.push(deleteDoc(doc(db,"likes",i)))}));
+ withLoad("del","Verwijderen…",deleteDoc(doc(db,"events",e.id)).then(function(){return Promise.allSettled(extra)})).then(function(){toast("Evenement verwijderd.")}).catch(function(x){toast(msg(x))})
+}
+function openFromHash(){
+ var m=/^#e-(.+)$/.exec(location.hash||"");if(!m||CARDS[m[1]]===undefined||openFromHash.done===m[1])return;
+ openFromHash.done=m[1];var el=CARDS[m[1]].el;
+ setTimeout(function(){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("hl");setTimeout(function(){el.classList.remove("hl")},2600)},150)
+}
+
+/* ===== EVENEMENT PLAATSEN (alleen owner) ===== */
+var CPH=null,CSEL={};
+function buildCompTags(){var box=$("cTags");box.textContent="";TAGS.forEach(function(t){var b=h("button","chip",t);b.type="button";b.setAttribute("aria-pressed",!!CSEL[t]);b.onclick=function(){CSEL[t]=!CSEL[t];b.setAttribute("aria-pressed",!!CSEL[t])};box.appendChild(b)})}
+function setCompPhoto(d){CPH=d;var p=$("cPrev");if(d){p.src=d;p.style.display="block"}else{p.removeAttribute("src");p.style.display="none"}$("cDel").hidden=!d}
+$("addEv").onclick=function(){if(!isOwner())return;$("cf").reset();CSEL={};CPH=null;setCompPhoto(null);buildCompTags();$("cE").textContent="";$("comp").showModal()};
+$("cPick").onclick=function(){$("cFb").click()};
+$("cDel").onclick=function(){setCompPhoto(null)};
+function readEvImg(file){
+ return new Promise(function(res,rej){
+  var fr=new FileReader();fr.onerror=rej;
+  fr.onload=function(){var im=new Image();im.onerror=rej;
+   im.onload=function(){
+    var big=Math.max(im.width,im.height),W=Math.min(1400,big),q=.82,d="";
+    for(var k=0;k<9;k++){
+     var s=W/big,c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+     var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+     d=c.toDataURL("image/jpeg",q);if(d.length<850000)break;W=Math.round(W*.82);q=Math.max(.5,q-.06)}
+    evImgOk(d)?res(d):rej(new Error("te groot"))};
+   im.src=fr.result};
+  fr.readAsDataURL(file)})
+}
+$("cFb").onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f)return;$("cE").textContent="";
+ withLoad("img","Foto verwerken…",readEvImg(f)).then(setCompPhoto).catch(function(){$("cE").textContent="Deze foto kon niet gelezen worden. Kies een andere foto."})};
+$("cf").onsubmit=function(ev){ev.preventDefault();
+ if(!isOwner()||!db)return;
+ var t=$("cT").value.trim(),d=$("cD").value.trim();
+ if(!t){$("cE").textContent="Vul een titel in.";return}
+ var data={title:t.slice(0,80),desc:d.slice(0,1500),tags:TAGS.filter(function(x){return CSEL[x]}),ms:Date.now(),by:CU.uid,byName:myName()};
+ if(CPH)data.img=CPH;
+ withLoad("pub","Evenement plaatsen…",setDoc(doc(collection(db,"events")),data)).then(function(){$("comp").close();toast("Evenement geplaatst.");window.scrollTo({top:$("feedTop").offsetTop-80,behavior:"smooth"})}).catch(function(x){$("cE").textContent=msg(x)})
+};
+
+/* ===== PROFIEL ===== */
+function showProf(){
+ EDITING=false;logEv("profiel","");
+ var u=me();if(!u)return;var pf=$("pf");pf.innerHTML="";
+ var add=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;n.textContent=x;pf.appendChild(n);return n};
+ add("div","idh","MIJN PROFIEL");
+ phSet(add("div","avb",""),u.photo,ini(u.first+" "+u.last));
+ add("h2","",(roleIcon(u)?roleIcon(u)+" ":"")+u.first+" "+u.last).id="pt";
+ if(roleName(u))add("span","role",roleIcon(u)+" "+roleName(u));
+ [["Naam",u.first],["Achternaam",u.last],["Rugnummer",nT(u.num)],["Voetbal.nl",u.voetbalnl||"-"],["Leeftijd",aT(u.age)],["E-mail",u.email]].forEach(function(x){var r=add("div","pr","");[x[0],x[1]].forEach(function(t){var s=document.createElement("span");s.textContent=t;r.appendChild(s)})});
+ var sb=add("button","sec","Opgeslagen evenementen ("+Object.keys(SAVED).filter(function(k){return EV.some(function(e){return e.id===k})}).length+")");sb.style.marginTop="8px";
+ sb.onclick=function(){$("prof").close();setTab("saved");$("feedTop").scrollIntoView({behavior:"smooth"})};
+ pushUi(add,u);
+ if(!u.approved){add("p","pk",u.rejected?"Je aanvraag is afgewezen.":"Je account wacht op goedkeuring van een beheerder.").style.marginTop="10px"}
+ if(u.admin===true){
+  var wait=ALL.filter(function(x){return !x.approved&&!x.rejected});
+  add("p","pk","Aanvragen om goed te keuren ("+wait.length+")").style.marginTop="14px";
+  wait.forEach(function(x){
+   var r=document.createElement("div");r.className="pq";
+   var t=document.createElement("span");t.textContent=x.first+" "+x.last+(x.num?" \u00B7 #"+x.num:"");
+   var bx=document.createElement("div");
+   var yes=document.createElement("button");yes.type="button";yes.className="vw";yes.textContent="Bekijk profiel";yes.onclick=function(){showRev(x)};
+   bx.appendChild(yes);r.appendChild(t);r.appendChild(bx);pf.appendChild(r)});
+  if(!wait.length)add("p","pk","Geen openstaande aanvragen.")
+ }
+ var eb=add("button","sec","Profiel bewerken");eb.style.marginTop="16px";eb.onclick=editProf;
+ add("button","go","Uitloggen").onclick=function(){signOut(auth).then(function(){$("prof").close()})};
+ add("p","pk",u.owner===true&&u.admin===true?"Je bent hoofdbeheerder: jij plaatst en verwijdert evenementen met de + bovenin.":u.admin===true?"Je bent beheerder: je helpt mee met aanvragen, meldingen en berichten.":"Je kunt evenementen liken, delen, opslaan en erop reageren.");
+ if(!$("prof").open)$("prof").showModal();
+}
+function readPhoto(file){
+ return new Promise(function(res,rej){
+  var fr=new FileReader();fr.onerror=rej;
+  fr.onload=function(){var im=new Image();im.onerror=rej;
+   im.onload=function(){
+    var S=256,c=document.createElement("canvas");c.width=c.height=S;
+    var x=c.getContext("2d"),m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;
+    x.fillStyle="#fff";x.fillRect(0,0,S,S);x.drawImage(im,sx,sy,m,m,0,0,S,S);
+    var q=.82,d=c.toDataURL("image/jpeg",q);
+    while(d.length>150000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}
+    res(d)};
+   im.src=fr.result};
+  fr.readAsDataURL(file)})
+}
+function editProf(){
+ var u=me();if(!u||!CU)return;EDITING=true;PHOTO=undefined;
+ var pf=$("pf");pf.innerHTML="";
+ var add=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;n.textContent=x;pf.appendChild(n);return n};
+ add("div","idh","PROFIEL BEWERKEN");
+ var ints=ini(u.first+" "+u.last),av=add("div","avb","");phSet(av,u.photo,ints);
+ var fm=document.createElement("form");fm.className="tf";fm.noValidate=true;pf.appendChild(fm);
+ var inputs={};
+ var fld=function(key,label,type,val,wide,ac){var l=document.createElement("label");if(wide)l.className="w";l.appendChild(document.createTextNode(label));
+  var i=document.createElement("input");i.type=type;i.value=val==null?"":val;if(ac)i.autocomplete=ac;if(type==="number")i.inputMode="numeric";
+  l.appendChild(i);fm.appendChild(l);inputs[key]=i;return i};
+ var err=document.createElement("p");err.className="err w";err.setAttribute("role","alert");
+ var pr=document.createElement("div");pr.className="btns w";
+ var file=document.createElement("input");file.type="file";file.accept="image/*";
+ var pick=document.createElement("button");pick.type="button";pick.className="sec";pick.textContent="Foto kiezen";
+ var del=document.createElement("button");del.type="button";del.className="sec";del.textContent="Foto verwijderen";
+ pick.onclick=function(){file.click()};
+ file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;err.textContent="";
+  readPhoto(f).then(function(d){PHOTO=d;phSet(av,d,"")}).catch(function(){err.textContent="Deze foto kon niet gelezen worden. Kies een andere foto."});
+  file.value=""};
+ del.onclick=function(){PHOTO="";phSet(av,"",ints)};
+ pr.appendChild(pick);pr.appendChild(del);fm.appendChild(pr);fm.appendChild(file);
+ fld("first","Naam","text",u.first,false,"given-name");
+ fld("last","Achternaam","text",u.last,false,"family-name");
+ var rn=fld("num","Rugnummer (niet verplicht)","number",u.num,false);rn.min="1";rn.max="99";
+ var ra=fld("age","Leeftijd (niet verplicht)","number",u.age,false);ra.min="5";ra.max="99";
+ fld("vnl","Voetbal.nl accountnaam","text",u.voetbalnl||"",true,"off");
+ fld("mail","E-mail","email",u.email||"",true,"email");
+ fld("pw","Huidig wachtwoord (alleen nodig als je je e-mail wijzigt)","password","",true,"current-password");
+ fm.appendChild(err);
+ var bt=document.createElement("div");bt.className="btns w";
+ var sv=document.createElement("button");sv.type="submit";sv.className="go";sv.textContent="Opslaan";
+ var cn=document.createElement("button");cn.type="button";cn.className="sec";cn.textContent="Annuleren";
+ cn.onclick=function(){showProf()};
+ bt.appendChild(sv);bt.appendChild(cn);fm.appendChild(bt);
+ fm.onsubmit=function(e){e.preventDefault();
+  var g=function(k){return inputs[k].value.trim()};
+  var nv={first:g("first"),last:g("last"),num:g("num")?+g("num"):null,voetbalnl:g("vnl"),age:g("age")?+g("age"):null},mail=g("mail");
+  if(!nv.first||!nv.last||!nv.voetbalnl||!mail){err.textContent="Vul je naam, achternaam, voetbal.nl naam en e-mail in.";return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent="Dit e-mailadres lijkt niet te kloppen.";return}
+  if(nv.num!==null&&!(nv.num>=1&&nv.num<=99&&nv.num%1===0)){err.textContent="Rugnummer moet tussen 1 en 99 liggen.";return}
+  if(nv.age!==null&&!(nv.age>=5&&nv.age<=99&&nv.age%1===0)){err.textContent="Leeftijd moet tussen 5 en 99 liggen.";return}
+  var LB={first:"Naam",last:"Achternaam",num:"Rugnummer",voetbalnl:"Voetbal.nl",age:"Leeftijd"},ch={},det=[];
+  Object.keys(nv).forEach(function(k){var o=u[k]==null?null:u[k];if(nv[k]!==o){ch[k]=nv[k];det.push(LB[k]+" \u2192 "+(nv[k]===null?"leeg":nv[k]))}});
+  if(PHOTO!==undefined&&PHOTO!==(u.photo||"")){ch.photo=PHOTO;det.push(PHOTO?"Foto gewijzigd":"Foto verwijderd")}
+  var newMail=mail.toLowerCase()!==String(u.email||"").toLowerCase();
+  if(!det.length&&!newMail){err.textContent="Je hebt niets gewijzigd.";return}
+  if(newMail&&!g("pw")){err.textContent="Vul je huidige wachtwoord in om je e-mail te wijzigen.";return}
+  sv.disabled=true;err.textContent="";
+  var step=Promise.resolve();
+  if(newMail)step=reauthenticateWithCredential(CU,EmailAuthProvider.credential(CU.email,g("pw"))).then(function(){return verifyBeforeUpdateEmail(CU,mail)}).then(function(){det.push("E-mail (bevestiging verstuurd)")});
+  withLoad("prof","Opslaan…",step.then(function(){return Object.keys(ch).length?updateDoc(doc(db,"players",CU.uid),ch):null}))
+   .then(function(){logEv("bewerkt",det.join("; "));EDITING=false;showProf();toast(newMail?"Opgeslagen. Bevestig je nieuwe e-mail via de mail die we je gestuurd hebben.":"Je profiel is opgeslagen.")})
+   .catch(function(x){sv.disabled=false;var c=(x&&x.code)||"";
+    err.textContent=(c==="auth/wrong-password"||c==="auth/invalid-credential")?"Je wachtwoord klopt niet.":c==="auth/requires-recent-login"?"Log opnieuw in en probeer het nog eens.":msg(x)})
+ };
+ $("pf").scrollTop=0;$("prof").scrollTop=0;if(!$("prof").open)$("prof").showModal();
+}
+function showRev(x){
+ var d=$("rev"),pf=$("revc");pf.innerHTML="";
+ var add=function(t,c,v){var n=document.createElement(t);if(c)n.className=c;n.textContent=v;pf.appendChild(n);return n};
+ add("div","idh","AANVRAAG");
+ var nm=x.first+" "+x.last;
+ phSet(add("div","avb",""),x.photo,ini(nm));
+ add("h2","",nm).id="revt";
+ [["Naam",x.first],["Achternaam",x.last],["Rugnummer",nT(x.num)],["Voetbal.nl",x.voetbalnl||"-"],["Leeftijd",aT(x.age)],["E-mail",EM[x.id]||"onbekend (zie Firebase > Authentication)"]].forEach(function(r){var row=add("div","pr","");[r[0],r[1]].forEach(function(t){var s=document.createElement("span");s.textContent=t;row.appendChild(s)})});
+ var bt=document.createElement("div");bt.className="btns";pf.appendChild(bt);
+ var set=function(data){updateDoc(doc(db,"players",x.id),data).then(function(){d.close()}).catch(function(e){alert(msg(e))})};
+ var ok2=document.createElement("button");ok2.type="button";ok2.className="go";ok2.textContent="Goedkeuren";ok2.onclick=function(){set({approved:true})};
+ var no2=document.createElement("button");no2.type="button";no2.className="sec";no2.textContent="Weigeren";no2.onclick=function(){set({rejected:true})};
+ bt.appendChild(ok2);bt.appendChild(no2);
+ d.showModal()
+}
+
+/* ===== INLOGGEN / REGISTREREN ===== */
+$("acc").onclick=function(){CU?(me()?showProf():(wantProf=true)):openAuth("l")};
+$("tbl").onclick=function(){tab("l")};$("tbr").onclick=function(){tab("r")};
+$("fl").onsubmit=function(e){e.preventDefault();
+ var em=$("le").value.trim(),pw=$("lp").value,err=$("el");
+ if(!auth){err.textContent=fbMsg;return}
+ if(!em||!pw){err.textContent="Vul je e-mail en wachtwoord in.";return}
+ withLoad("login","Inloggen…",signInWithEmailAndPassword(auth,em,pw)).then(function(){$("fl").reset();err.textContent="";$("auth").close()}).catch(function(x){
+  err.textContent=(x.code==="auth/invalid-credential"||x.code==="auth/wrong-password"||x.code==="auth/user-not-found")?"E-mail of wachtwoord klopt niet.":msg(x)})
+};
+$("fr").onsubmit=function(e){e.preventDefault();
+ var v=function(i){return $(i).value.trim()},err=$("er"),em=v("re"),num=+v("rr"),age=+v("rl"),pw=$("rp").value;
+ if(!auth){err.textContent=fbMsg;return}
+ if(!v("rn")||!v("ra")||!v("rv")||!em||!pw||!v("rr")||!v("rl")){err.textContent="Vul alle velden in.";return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent="Dit e-mailadres lijkt niet te kloppen.";return}
+ if(!(num>=1&&num<=99&&num%1===0)){err.textContent="Rugnummer moet tussen 1 en 99 liggen.";return}
+ if(!(age>=5&&age<=99&&age%1===0)){err.textContent="Leeftijd moet tussen 5 en 99 liggen.";return}
+ if(pw.length<8){err.textContent="Wachtwoord moet minstens 8 tekens hebben.";return}
+ wantProf=true;
+ withLoad("reg","Account maken…",createUserWithEmailAndPassword(auth,em,pw).then(function(c){
+  /* club blijft als leeg veld staan zodat je bestaande Firestore-regels en het adminpaneel gewoon blijven werken */
+  return setDoc(doc(db,"players",c.user.uid),{first:v("rn"),last:v("ra"),num:num,club:"",voetbalnl:v("rv"),age:age,goals:0,awards:0,approved:false}).then(function(){return setDoc(doc(db,"private",c.user.uid),{email:em})})
+ })).then(function(){$("fr").reset();err.textContent="";$("auth").close()}).catch(function(x){wantProf=false;err.textContent=msg(x)})
+};
+document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){b.closest("dialog").close()}});
+["auth","prof","rev","comp","lnk"].forEach(function(i){$(i).onclick=function(e){if(e.target===this&&!(i==="auth"&&!CU))this.close()}});
+$("auth").addEventListener("cancel",function(e){if(!CU)e.preventDefault()});
+$("wipok").onclick=function(){$("wip").close()};
+$("prof").addEventListener("close",function(){EDITING=false});
+$("wip").addEventListener("close",function(){if(CU&&auth&&!allowed())signOut(auth)});
+
+/* ===== DATA (alleen voor goedgekeurde gebruikers) ===== */
+function startData(){
+ if(dataOn||!db||!CU)return;dataOn=true;evLoaded=false;
+ ldOn("events","Evenementen laden…");
+ setTimeout(function(){if(!evLoaded){ldOff("events");toast("Laden duurt langer dan normaal. Controleer je verbinding.")}},10000);
+ var uid=CU.uid,done=function(){evLoaded=true;ldOff("events")};
+ SUBS.push(onSnapshot(query(collection(db,"events"),orderBy("ms","desc")),function(s){
+  EV=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});done();renderFeed()
+ },function(){EV=[];done();renderFeed();toast("Evenementen laden is mislukt. Controleer de Firestore-regels.")}));
+ SUBS.push(onSnapshot(collection(db,"likes"),function(s){
+  LK={};s.docs.forEach(function(d){var x=d.data(),o=LK[x.eid]||(LK[x.eid]={n:0,mine:false,ids:[]});o.n++;o.ids.push(d.id);if(x.uid===uid)o.mine=true});updateAll()
+ },function(){}));
+ SUBS.push(onSnapshot(collection(db,"comments"),function(s){
+  COM={};s.docs.forEach(function(d){var x=Object.assign({id:d.id},d.data());(COM[x.eid]||(COM[x.eid]=[])).push(x)});
+  Object.keys(COM).forEach(function(k){COM[k].sort(function(a,b){return (a.ms||0)-(b.ms||0)})});updateAll()
+ },function(){}));
+ SUBS.push(onSnapshot(query(collection(db,"saves"),where("uid","==",uid)),function(s){
+  SAVED={};s.docs.forEach(function(d){SAVED[d.data().eid]=1});if(tab_==="saved")renderFeed();else updateAll();
+ },function(){}));
+ SUBS.push(onSnapshot(doc(db,"settings","links"),function(d){LINKS=d.exists()?d.data():{};renderLinks()},function(){}));
+}
+function stopData(){
+ if(!dataOn)return;SUBS.forEach(function(f){f()});SUBS=[];dataOn=false;evLoaded=false;ldOff("events");
+ EV=[];LK={};COM={};SAVED={};OPEN={};renderFeed(true)
+}
+function syncData(){if(CU&&docLoaded&&allowed())startData();else stopData()}
+
+paint();
+buildFilters();
+renderLinks();
+(async function(){
+ if(!ok)return;
+ try{
+  var V="https://www.gstatic.com/firebasejs/10.14.1/";
+  var m=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+  initializeApp=m[0].initializeApp;
+  getAuth=m[1].getAuth;onAuthStateChanged=m[1].onAuthStateChanged;createUserWithEmailAndPassword=m[1].createUserWithEmailAndPassword;signInWithEmailAndPassword=m[1].signInWithEmailAndPassword;signOut=m[1].signOut;reauthenticateWithCredential=m[1].reauthenticateWithCredential;EmailAuthProvider=m[1].EmailAuthProvider;verifyBeforeUpdateEmail=m[1].verifyBeforeUpdateEmail;
+  getFirestore=m[2].getFirestore;collection=m[2].collection;doc=m[2].doc;setDoc=m[2].setDoc;onSnapshot=m[2].onSnapshot;query=m[2].query;where=m[2].where;updateDoc=m[2].updateDoc;getDoc=m[2].getDoc;deleteDoc=m[2].deleteDoc;orderBy=m[2].orderBy;limit=m[2].limit;
+  app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);if(!CU){$("el").textContent="";$("er").textContent=""}
+ }catch(e){ok=false;authKnown=true;fbMsg="Firebase kon niet geladen worden. Controleer je verbinding en de config.";$("el").textContent=fbMsg;$("er").textContent=fbMsg;gate();return}
+
+ var uMine=null,uAll=null,uEm=null,uAct=null;
+ function refresh(){renderAdmins();paint();if(wantProf&&me()){wantProf=false;if(allowed())showProf()}else if($("prof").open&&allowed()&&!EDITING)showProf();maybeWip();syncData();renderLinks();renderFeed()}
+ onSnapshot(query(collection(db,"players"),where("approved","==",true)),function(s){
+  PL=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});refresh()
+ },function(){});
+ onAuthStateChanged(auth,function(u){
+  CU=u;MYDOC=null;ALL=[];EM={};LG=false;docLoaded=false;authKnown=true;
+  if(uMine){uMine();uMine=null}if(uAll){uAll();uAll=null}if(uEm){uEm();uEm=null}if(uAct){uAct();uAct=null}
+  paint();
+  if(!u){osDo(function(OS){return OS.logout()});refresh();return}
+  osDo(function(OS){return OS.login(u.uid)});
+  getDoc(doc(db,"private",u.uid)).then(function(d){if(!d.exists())return setDoc(doc(db,"private",u.uid),{email:u.email});if(d.data().email!==u.email)return updateDoc(doc(db,"private",u.uid),{email:u.email})}).catch(function(){});
+  uMine=onSnapshot(doc(db,"players",u.uid),function(d){
+   MYDOC=d.exists()?Object.assign({id:d.id},d.data()):null;docLoaded=true;if(MYDOC&&!LG){LG=true;logEv("login","")}
+   if(MYDOC){var tg={naam:myName(),rol:MYDOC.owner===true?"hoofdbeheerder":MYDOC.admin===true?"beheerder":"speler"},tk=JSON.stringify(tg);if(tk!==osTagKey){osTagKey=tk;osDo(function(OS){OS.User.addTags(tg)})}}
+   if(MYDOC&&MYDOC.admin===true&&!uAll){uAll=onSnapshot(collection(db,"players"),function(s){ALL=s.docs.map(function(x){return Object.assign({id:x.id},x.data())});refresh()},function(){});uEm=onSnapshot(collection(db,"private"),function(s){EM={};s.docs.forEach(function(x){EM[x.id]=x.data().email});if($("rev").open){}},function(){})}
+   if(!(MYDOC&&MYDOC.admin===true)&&uAll){uAll();uAll=null;ALL=[];if(uEm){uEm();uEm=null}}
+   refresh()
+  },function(){})
+ });
+ gate();
+})();
+</script>
+<script type="module" src="preorder.js?v=20261129"></script>
+<script type="module" src="adminpanel.js?v=20261129"></script>
+<script type="module" src="community.js?v=20261129"></script>
+</body>
+</html>
