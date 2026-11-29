@@ -1,7 +1,7 @@
 {
-  "name": "Topscorers Landsingerland",
-  "short_name": "Topscorers",
-  "description": "Evenementen, battles en 1v1's van Topscorers Landsingerland",
+  "name": "RVST",
+  "short_name": "RVST",
+  "description": "Evenementen, battles en 1v1's van RVST",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
