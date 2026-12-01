@@ -290,6 +290,9 @@ input[type=file]{display:none}
 
 <dialog id="wip" class="wip" aria-labelledby="wipt"><div class="hz"></div><div class="wb"><h2 id="wipt"></h2><p id="wipp"></p><button class="go" type="button" id="wipok">Uitloggen</button></div><div class="hz"></div></dialog>
 
+<dialog id="pushq" class="ad auth" aria-labelledby="pqt"><div class="ah"><img src="logo.png" alt=""><div><h2 id="pqt">Meldingen aanzetten</h2><p>Mis geen evenement! Je krijgt een melding bij nieuwe evenementen en updates.</p></div></div>
+<button class="go" id="pqy" type="button">Meldingen aanzetten</button><button class="sec" id="pqn" type="button" style="width:100%;margin-top:10px">Later</button></dialog>
+
 <footer class="ft" id="info">
 <div class="fw">
 <section class="fc" aria-labelledby="team"><h2 class="sh" id="team">Het team</h2>
@@ -320,7 +323,23 @@ if(osReady()){
  window.OneSignalDeferred.push(function(OS){return OS.init({appId:OS_APP_ID,safari_web_id:"web.onesignal.auto.67c39979-7446-4274-a748-fcdf2406257a",serviceWorkerPath:osBase.slice(1)+"OneSignalSDKWorker.js",serviceWorkerParam:{scope:osBase},notifyButton:{enable:false},allowLocalhostAsSecureOrigin:true})});
  var osS=document.createElement("script");osS.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";osS.defer=true;document.head.appendChild(osS);
 }
-var osTagKey="";
+var osTagKey="",pushAsked=false;
+function showPushAsk(n){n=n||0;if(document.querySelector("dialog[open]")){if(n<8)setTimeout(function(){showPushAsk(n+1)},3000);return}var d=$("pushq");if(d&&!d.open)d.showModal()}
+function pushAuto(){
+ if(pushAsked||!osReady()||!CU||!docLoaded||!allowed())return;
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(ios&&!app)return;
+ pushAsked=true;
+ osDo(function(OS){try{
+  if(OS.Notifications.permission){if(!OS.User.PushSubscription.optedIn)OS.User.PushSubscription.optIn();return}
+  if(typeof Notification!=="undefined"&&Notification.permission==="denied")return;
+  setTimeout(showPushAsk,1500)}catch(e){}})
+}
+document.addEventListener("click",function(e){
+ var id=e.target&&e.target.id;if(id!=="pqy"&&id!=="pqn")return;
+ $("pushq").close();if(id==="pqn")return;
+ osDo(function(OS){Promise.resolve(OS.Notifications.requestPermission()).then(function(){if(typeof Notification!=="undefined"&&Notification.permission==="granted")return OS.User.PushSubscription.optIn()}).catch(function(){})})
+});
 function pushUi(add,u){
  if(!osReady())return;
  add("p","pk","Meldingen op je telefoon").style.marginTop="14px";
@@ -329,7 +348,7 @@ function pushUi(add,u){
  var b=add("button","sec","Meldingen controleren…");b.disabled=true;
  function paintBtn(){osDo(function(OS){
   var on=!!(OS.Notifications.permission&&OS.User.PushSubscription.optedIn);
-  b.textContent=on?"Meldingen staan aan · tik om uit te zetten":"Meldingen aanzetten";b.disabled=false;
+  b.textContent=on?"Meldingen staan aan ✓":"Meldingen aanzetten";b.disabled=on;
   b.onclick=function(){
    b.disabled=true;
    var job=on?Promise.resolve(OS.User.PushSubscription.optOut()):Promise.resolve(OS.Notifications.requestPermission()).then(function(){
@@ -393,7 +412,7 @@ function isOwner(){var u=me();return !!(u&&u.admin===true&&u.owner===true)}
 function allowed(){var m=MYDOC;return !!(m&&(m.admin===true||(m.rejected!==true&&m.approved!==false)))}
 function myName(){var u=MYDOC||{};return ((u.first||"")+" "+(u.last||"")).trim()||"Gebruiker"}
 
-function paint(){var u=me();$("acc").textContent=CU?(u?((roleIcon(u)?roleIcon(u)+" ":"")+u.first):"Profiel"):"Inloggen";$("addEv").classList.toggle("on",isOwner()&&allowed());gate()}
+function paint(){var u=me();$("acc").textContent=CU?(u?((roleIcon(u)?roleIcon(u)+" ":"")+u.first):"Profiel"):"Inloggen";$("addEv").classList.toggle("on",isOwner()&&allowed());gate();pushAuto()}
 function gate(){
  var locked=!CU||(docLoaded&&!allowed());document.body.classList.toggle("locked",locked);
  if(!CU){if(!authKnown)return;if(!$("auth").open){tab("l");$("el").textContent=auth?"":fbMsg;$("er").textContent=auth?"":fbMsg;$("auth").showModal()}}
@@ -819,8 +838,8 @@ renderLinks();
  gate();
 })();
 </script>
-<script type="module" src="preorder.js?v=20261130"></script>
-<script type="module" src="adminpanel.js?v=20261130"></script>
-<script type="module" src="community.js?v=20261130"></script>
+<script type="module" src="preorder.js?v=20261131"></script>
+<script type="module" src="adminpanel.js?v=20261131"></script>
+<script type="module" src="community.js?v=20261131"></script>
 </body>
 </html>
