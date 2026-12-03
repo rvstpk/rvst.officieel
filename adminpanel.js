@@ -1,4 +1,10 @@
-0.14.1/firebase-auth.js";
+/* ADMIN-PANEEL + MELDINGEN
+   - Admins krijgen linksonder een knop "Admin" met een paneel in dezelfde stijl als index.html:
+       1) Gebruikers: alle gebruikers met hun kaart, en alleen de hoofdbeheerder kan beheerders toevoegen of verwijderen
+       2) Melding sturen (naar 1, meerdere of alle gebruikers + OneSignal push op telefoon + automatische reminder rond datum/tijd evenement)
+       3) Activiteit van gebruikers (inloggen, liken, delen, opslaan, reageren, profiel bewerken) in dezelfde kaartenstijl */
+import {getApps,getApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const css=`
