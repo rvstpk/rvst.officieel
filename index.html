@@ -1,25 +1,9 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RVST</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#4a6cff">
-<meta property="og:type" content="website">
-<meta property="og:title" content="RVST">
-<meta property="og:description" content="Alle evenementen van RVST op één plek: battles, 1v1’s en meer.">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RVST">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#4a6cff;--blue2:#2f4bd6;--navy:#0c1233;--gold:#f5c24a;--gold2:#e0a526;--red:#ff2d2d;--muted:#5d668f;--line:#dfe4ff;--soft:#f3f5ff;
-/* variabelen die adminpanel.js en community.js gebruiken: nu vlak (geen glas) */
---glass-spec:linear-gradient(transparent,transparent);--glass-bg:#0c1233;--glass-sh:0 8px 24px rgba(0,0,0,.35)}
+:root{--blue:#4a6cff;--blue2:#2f4bd6;--navy:#0c1233;--gold:#f5c24a;--gold2:#e0a526;--red:#ff2d2d;--muted:#5d668f;--line:#dfe4ff;--soft:#f3f5ff}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;min-height:100vh;font-family:Archivo,system-ui,sans-serif;color:#fff;background:radial-gradient(900px 520px at 8% -8%,#7d94ff,transparent 62%),radial-gradient(800px 520px at 100% 0,#2f4bd6,transparent 58%),#4a6cff;background-attachment:fixed}
@@ -121,12 +105,11 @@ main{width:min(680px,calc(100% - 20px));margin:0 auto;padding:18px 0 40px}
 .ad textarea{resize:vertical;min-height:110px}
 .ad label{display:grid;gap:6px;font-weight:700;font-size:.85rem;color:var(--navy)}
 [hidden]{display:none!important}
-dialog.ad,dialog.wip{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:0;border-radius:28px;background:#fff;color:var(--navy);box-shadow:0 30px 80px rgba(12,18,51,.5);overflow-y:auto;margin:auto}
-dialog.ad::backdrop,dialog.wip::backdrop{background:rgba(12,18,51,.72)}
+dialog.ad{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:0;border-radius:28px;background:#fff;color:var(--navy);box-shadow:0 30px 80px rgba(12,18,51,.5);overflow-y:auto;margin:auto}
+dialog.ad::backdrop{background:rgba(12,18,51,.72)}
 dialog.auth::backdrop{background:radial-gradient(700px 480px at 50% 15%,rgba(125,148,255,.9),transparent 70%),rgba(24,38,120,.95)}
-dialog.ad[open],dialog.wip[open]{animation:rise .3s ease both}
+dialog.ad[open]{animation:rise .3s ease both}
 dialog.ad{padding:28px 22px 22px}
-dialog.wip{padding:30px 22px}
 .ad h2{margin:0 0 14px;font:800 1.6rem Archivo,sans-serif}
 dialog.auth{width:min(460px,calc(100% - 24px));padding:30px 24px 26px;border-radius:30px}
 .ah{display:flex;align-items:center;gap:14px;margin-bottom:20px}
@@ -162,14 +145,11 @@ dialog.auth{width:min(460px,calc(100% - 24px));padding:30px 24px 26px;border-rad
 .pr{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
 .pr span:first-child{color:var(--muted)}.pr span:last-child{font-weight:700;text-align:right;overflow-wrap:anywhere}
 .pk{margin:4px 0;color:var(--muted);font-size:.9rem;line-height:1.45}
-.pq{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:16px;background:var(--soft)}
-.vw{border:0;border-radius:999px;padding:8px 14px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
 input[type=file]{display:none}
 .tagpick{display:flex;flex-wrap:wrap;gap:8px}
 .tagpick .chip{border-color:var(--line);color:var(--navy)}
 .tagpick .chip[aria-pressed=true]{border-color:var(--gold)}
 #cPrev{display:none;width:100%;max-height:260px;object-fit:contain;border-radius:16px;background:var(--soft)}
-.wip{text-align:center}.wip .hz{display:none}.wb{display:grid;gap:12px;justify-items:center}
 #toast{position:fixed;inset:auto 0 calc(24px + env(safe-area-inset-bottom,0px)) 0;margin:0 auto;width:max-content;max-width:calc(100% - 28px);padding:13px 20px;border:0;border-radius:18px;background:var(--navy);color:#fff;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 #toast.np{display:none}#toast.np.on{display:block}
 
@@ -201,10 +181,6 @@ input[type=file]{display:none}
 .ftb{width:min(1100px,calc(100% - 20px));margin:16px auto 0;padding:18px 6px calc(96px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600;opacity:.92}
 @media (max-width:760px){.fw{grid-template-columns:1fr}.tm{grid-template-columns:1fr}#fr,.tf{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-
-/* modules (admin, berichten, wachtlijst) in dezelfde blauwe stijl, zonder glas */
-#adminp,#notif,#chatd{background:#0c1233!important;border:1px solid rgba(255,255,255,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#fff}
-#adminp::backdrop,#notif::backdrop,#chatd::backdrop{background:rgba(12,18,51,.75)!important;backdrop-filter:none!important}
 </style>
 </head>
 <body>
@@ -251,17 +227,17 @@ input[type=file]{display:none}
 <button class="go" type="submit">Inloggen</button>
 </form>
 <form id="fr" novalidate hidden>
-<label class="w">Gebruikersnaam<input id="rn" autocomplete="username" maxlength="30" required></label>
-<label class="w">E-mail<input id="re" type="email" autocomplete="email" required><small class="hint">(Je hoeft geen echte e-mail te gebruiken!)</small></label>
-<label class="w">Wachtwoord (minstens 8 tekens)<input id="rp" type="password" autocomplete="new-password" minlength="8" required><small class="hint">(Gebruik geen wachtwoord dat je voor je eigen e-mail gebruikt!)</small></label>
-<p class="w pk">Beheerders kunnen zien wat je op de website doet (inloggen, profiel bewerken).</p>
+<label>Naam<input id="rn" autocomplete="name" maxlength="30" required></label>
+<label>Leeftijd<input id="ra" type="number" min="5" max="99" inputmode="numeric" required></label>
+<label class="w">E-mail<input id="re" type="email" autocomplete="email" required><small class="hint">Gebruik een geldig e-mailadres om je account goed te beveiligen.</small></label>
+<label class="w">Wachtwoord (minstens 8 tekens)<input id="rp" type="password" autocomplete="new-password" minlength="8" required><small class="hint">Kies een sterk wachtwoord dat je nergens anders gebruikt.</small></label>
+<p class="w pk">Beheerders kunnen je activiteit op de website zien (inloggen, liken, delen, opslaan en profiel bewerken).</p>
 <p class="err w" id="er" role="alert"></p>
 <button class="go w" type="submit">Account maken</button>
 </form>
 </dialog>
 
 <dialog id="prof" class="ad" aria-labelledby="pt"><button class="x" data-close aria-label="Sluiten">×</button><div class="pf" id="pf"></div></dialog>
-<dialog id="rev" class="ad" aria-labelledby="revt"><button class="x" data-close aria-label="Sluiten">×</button><div class="pf" id="revc"></div></dialog>
 
 <dialog id="comp" class="ad" aria-labelledby="ct"><button class="x" data-close aria-label="Sluiten">×</button>
 <h2 id="ct">Nieuw evenement</h2>
@@ -288,9 +264,7 @@ input[type=file]{display:none}
 
 <div id="toast" popover="manual" role="status"><span></span></div>
 
-<dialog id="wip" class="wip" aria-labelledby="wipt"><div class="hz"></div><div class="wb"><h2 id="wipt"></h2><p id="wipp"></p><button class="go" type="button" id="wipok">Uitloggen</button></div><div class="hz"></div></dialog>
-
-<dialog id="pushq" class="ad auth" aria-labelledby="pqt"><div class="ah"><img src="logo.png" alt=""><div><h2 id="pqt">Meldingen aanzetten</h2><p>Mis geen evenement! Je krijgt een melding bij nieuwe evenementen en updates.</p></div></div>
+<dialog id="pushq" class="ad auth" aria-labelledby="pqt"><div class="ah"><img src="logo.png" alt=""><div><h2 id="pqt">Meldingen aanzetten</h2><p>Mis geen evenement! Je krijgt een melding op je telefoon bij nieuwe evenementen, herinneringen en antwoorden op je berichten.</p></div></div>
 <button class="go" id="pqy" type="button">Meldingen aanzetten</button><button class="sec" id="pqn" type="button" style="width:100%;margin-top:10px">Later</button></dialog>
 
 <footer class="ft" id="info">
@@ -311,9 +285,7 @@ input[type=file]{display:none}
 </footer>
 
 <script type="module">
-/* ===== PUSHMELDINGEN (OneSignal, gratis) =====
-   Vul hieronder je OneSignal App ID in (staat in OneSignal > Settings > Keys & IDs).
-   Het App ID is niet geheim. De REST API-sleutel zet je NOOIT in de website. */
+/* ===== PUSHMELDINGEN (OneSignal) ===== */
 var OS_APP_ID="5133139a-03ca-487c-8fcb-3a964300c9f5";
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 function osReady(){return OS_APP_ID.indexOf("VUL-HIER")!==0}
@@ -326,7 +298,7 @@ if(osReady()){
 var osTagKey="",pushAsked=false;
 function showPushAsk(n){n=n||0;if(document.querySelector("dialog[open]")){if(n<8)setTimeout(function(){showPushAsk(n+1)},3000);return}var d=$("pushq");if(d&&!d.open)d.showModal()}
 function pushAuto(){
- if(pushAsked||!osReady()||!CU||!docLoaded||!allowed())return;
+ if(pushAsked||!osReady()||!CU||!docLoaded)return;
  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(ios&&!app)return;
  pushAsked=true;
@@ -342,7 +314,7 @@ document.addEventListener("click",function(e){
 });
 function pushUi(add,u){
  if(!osReady())return;
- add("p","pk","Meldingen op je telefoon").style.marginTop="14px";
+ add("p","pk","Meldingen op je telefoon (evenementen, herinneringen & antwoorden op berichten)").style.marginTop="14px";
  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(ios&&!app){add("p","pk","Op een iPhone werkt dit pas als je de website op je beginscherm zet: tik op Delen en kies Zet op beginscherm. Open de website daarna via dat icoon en zet de meldingen hier aan.");return}
  var b=add("button","sec","Meldingen controleren…");b.disabled=true;
@@ -377,7 +349,6 @@ let initializeApp,getAuth,onAuthStateChanged,createUserWithEmailAndPassword,sign
 var $=function(i){return document.getElementById(i)};
 function h(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
 function ico(id,cls){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","i"+(cls?" "+cls:""));var u=document.createElementNS("http://www.w3.org/2000/svg","use");u.setAttribute("href","#"+id);s.appendChild(u);return s}
-function nT(n){return n?"#"+n:"-"}
 function aT(a){return a?a+" jaar":"-"}
 function ini(n){return String(n||"").trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase()||"?"}
 var PHRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
@@ -389,14 +360,10 @@ function phSet(el,src,txt){
 }
 function ago(ms){var s=(Date.now()-ms)/1000;if(s<60)return "zojuist";if(s<3600)return Math.floor(s/60)+" min geleden";if(s<86400)return Math.floor(s/3600)+" uur geleden";if(s<604800)return Math.floor(s/86400)+" d geleden";return new Date(ms).toLocaleDateString("nl-NL",{day:"numeric",month:"short",year:"numeric"})}
 function fdate(d,t){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return "";var x=new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return x+(t&&/^\d{2}:\d{2}$/.test(t)?" om "+t:"")}
-function ftime(ms){return new Date(ms).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
-/* rollen: admin = gereedschap, owner = kroon */
 function roleIcon(u){return u&&u.admin===true?(u.owner===true?"\uD83D\uDC51":"\uD83D\uDEE0\uFE0F"):""}
 function roleName(u){return u&&u.admin===true?(u.owner===true?"Hoofdbeheerder":"Beheerder"):""}
 
-/* ===== GEEN LOADING SCREEN MEER (lege functies, zodat de rest van de code blijft werken) ===== */
 var PS="showPopover" in HTMLElement.prototype;
-function ldOn(){}function ldOff(){}
 function withLoad(k,t,p){return Promise.resolve(p)}
 
 /* ===== STATE ===== */
@@ -406,19 +373,18 @@ var PL=[],ALL=[],EM={},MYDOC=null,CU=null,wantProf=false,docLoaded=false,EDITING
 var TAGS=["1v1","Penalty King Battles","4 vakken spel","voet volley"];
 var app=null,auth=null,db=null;
 
-function me(){if(!CU||!MYDOC)return null;return Object.assign({},MYDOC,{email:CU.email})}
+function me(){if(!CU)return null;var base=MYDOC||{first:(CU.email||"").split("@")[0]||"Gebruiker",age:null};return Object.assign({},base,{email:CU.email})}
 function isAdmin(){var u=me();return !!(u&&u.admin===true)}
 function isOwner(){var u=me();return !!(u&&u.admin===true&&u.owner===true)}
-function allowed(){var m=MYDOC;return !!(m&&(m.admin===true||(m.rejected!==true&&m.approved!==false)))}
-function myName(){var u=MYDOC||{};return ((u.first||"")+" "+(u.last||"")).trim()||"Gebruiker"}
+function allowed(){return !!CU}
+function myName(){var u=MYDOC||{};return ((u.first||"")+" "+(u.last||"")).trim()||(CU&&CU.email?CU.email.split("@")[0]:"Gebruiker")}
 
-function paint(){var u=me();$("acc").textContent=CU?(u?((roleIcon(u)?roleIcon(u)+" ":"")+u.first):"Profiel"):"Inloggen";$("addEv").classList.toggle("on",isOwner()&&allowed());gate();pushAuto()}
+function paint(){var u=me();$("acc").textContent=CU?(u?((roleIcon(u)?roleIcon(u)+" ":"")+u.first):"Profiel"):"Inloggen";$("addEv").classList.toggle("on",isOwner());gate();pushAuto()}
 function gate(){
- var locked=!CU||(docLoaded&&!allowed());document.body.classList.toggle("locked",locked);
+ var locked=!CU;document.body.classList.toggle("locked",locked);
  if(!CU){if(!authKnown)return;if(!$("auth").open){tab("l");$("el").textContent=auth?"":fbMsg;$("er").textContent=auth?"":fbMsg;$("auth").showModal()}}
  else if($("auth").open)$("auth").close()
 }
-function maybeWip(){var m=MYDOC;if(CU&&docLoaded&&!m&&!wantProf){if(!$("wip").open){$("wipt").textContent="Profiel niet gevonden";$("wipp").textContent="Je profiel kon niet geladen worden. Log opnieuw in. Blijft dit gebeuren, meld het dan bij de beheerder.";$("wip").showModal()}}else if(CU&&docLoaded&&m&&!allowed()){if(!$("wip").open){$("wipt").textContent=m.rejected?"Aanvraag afgewezen":"Je staat op de wachtlijst";$("wipp").textContent=m.rejected?"Je aanvraag is afgewezen. Neem contact op met de beheerder.":"Bedankt voor je registratie! Zodra een beheerder je goedkeurt, krijg je toegang.";$("wip").showModal()}}else if($("wip").open)$("wip").close()}
 function msg(e){var c=(e&&e.code)||"";
  if(c==="auth/email-already-in-use")return "Er bestaat al een account met dit e-mailadres.";
  if(c==="auth/weak-password")return "Kies een sterker wachtwoord (minstens 8 tekens).";
@@ -428,7 +394,7 @@ function msg(e){var c=(e&&e.code)||"";
  if(c==="permission-denied"||c==="firestore/permission-denied")return "Opslaan is niet toegestaan. Controleer de Firestore-regels.";
  if(c==="auth/requires-recent-login")return "Log opnieuw in en probeer het nog eens.";
  return "Er ging iets mis. Probeer het opnieuw."}
-function tab(t){var l=t==="l";$("fl").hidden=!l;$("fr").hidden=l;$("tbl").setAttribute("aria-pressed",l);$("tbr").setAttribute("aria-pressed",!l);$("at").textContent=l?"Inloggen":"Account maken";$("as").textContent=l?"Welkom terug! Log in om verder te gaan.":"Maak een account om mee te doen met RVST."}
+function tab(t){var l=t==="l";$("fl").hidden=!l;$("fr").hidden=l;$("tbl").setAttribute("aria-pressed",l);$("tbr").setAttribute("aria-pressed",!l);$("at").textContent=l?"Inloggen":"Account maken";$("as").textContent=l?"Welkom terug! Log in om verder te gaan.":"Maak een account om direct toegang te krijgen tot RVST."}
 function openAuth(t){tab(t);$("el").textContent=auth?"":fbMsg;$("er").textContent=auth?"":fbMsg;$("auth").showModal()}
 
 /* toast */
@@ -437,15 +403,21 @@ function toast(t){TQ.push(t);if(!TB){TB=true;try{PS?$("toast").showPopover():$("
 function nextToast(){var e=$("toast");if(!TQ.length){TB=false;try{PS?e.hidePopover():e.classList.remove("on")}catch(x){}return}e.firstChild.textContent=TQ.shift();setTimeout(nextToast,4500)}
 
 /* activiteit (voor het adminpaneel) */
-function logEv(t,d){if(!CU||!MYDOC||!db||!allowed()||(isAdmin()&&t!=="beheer"&&t!=="bewerkt"))return;var k=t+d,n=Date.now();if(LAST[k]&&n-LAST[k]<30000)return;LAST[k]=n;
- setDoc(doc(collection(db,"activity")),{uid:CU.uid,name:myName(),type:t,detail:String(d||"").slice(0,200),ms:n}).catch(function(){})}
+function logEv(t,d){
+ if(!CU||!db)return;
+ var fast=(t==="like"||t==="deel"||t==="opslaan"||t==="reactie");
+ var k=t+"|"+d,n=Date.now();
+ if(!fast&&LAST[k]&&n-LAST[k]<20000)return;
+ LAST[k]=n;
+ setDoc(doc(collection(db,"activity")),{uid:CU.uid,name:myName(),type:t,detail:String(d||"").slice(0,200),ms:n}).catch(function(){})
+}
 
 /* ===== BEHEERDERS (footer) ===== */
 var ADK="";
 function renderAdmins(){
  var box=$("tm");if(!box)return;
  var seen={},as=[];
- (PL||[]).concat(ALL||[]).forEach(function(u){if(u&&u.admin===true&&u.rejected!==true&&!seen[u.id]){seen[u.id]=1;as.push(u)}});
+ (PL||[]).concat(ALL||[]).forEach(function(u){if(u&&u.admin===true&&!seen[u.id]){seen[u.id]=1;as.push(u)}});
  as.sort(function(a,b){return (b.owner===true)-(a.owner===true)||String(a.first||"").localeCompare(String(b.first||""),"nl")});
  var key=JSON.stringify(as.map(function(u){return [u.id,u.first,u.last,u.owner===true,(u.photo||"").length]}));
  if(key===ADK)return;ADK=key;
@@ -499,7 +471,7 @@ function renderFeed(force){
  var key=JSON.stringify(list.map(function(e){return [e.id,e.title,e.desc,(e.img||"").length,e.tags,e.date,e.time]}))+isOwner()+isAdmin()+(CU?CU.uid:"")+tab_+tagF;
  if(!force&&key===FEEDKEY){updateAll();return}
  FEEDKEY=key;box.textContent="";CARDS={};
- if(!CU||!docLoaded||!allowed())return;
+ if(!CU)return;
  if(!evLoaded)return;
  if(!list.length){
   var em=h("div","empty");
@@ -557,15 +529,18 @@ function updateCard(id){
 function toggleLike(e,x){
  if(!CU||!db)return;var id=e.id+"_"+CU.uid,mine=(LK[e.id]||{}).mine;
  x.classList.add("pop");setTimeout(function(){x.classList.remove("pop")},400);
- (mine?deleteDoc(doc(db,"likes",id)):setDoc(doc(db,"likes",id),{eid:e.id,uid:CU.uid,ms:Date.now()})).catch(function(){toast("Liken is niet gelukt. Controleer de Firestore-regels.")})
+ (mine?deleteDoc(doc(db,"likes",id)):setDoc(doc(db,"likes",id),{eid:e.id,uid:CU.uid,ms:Date.now()}))
+  .then(function(){if(!mine)logEv("like",e.title||"Evenement")})
+  .catch(function(){toast("Liken is niet gelukt. Controleer de Firestore-regels.")})
 }
 function toggleSave(e,x){
  if(!CU||!db)return;var id=e.id+"_"+CU.uid;
  x.classList.add("pop");setTimeout(function(){x.classList.remove("pop")},400);
  if(SAVED[e.id])deleteDoc(doc(db,"saves",id)).catch(function(){toast("Opslaan is niet gelukt.")});
- else setDoc(doc(db,"saves",id),{eid:e.id,uid:CU.uid,ms:Date.now()}).then(function(){toast("Opgeslagen. Je vindt het onder Opgeslagen.")}).catch(function(){toast("Opslaan is niet gelukt. Controleer de Firestore-regels.")})
+ else setDoc(doc(db,"saves",id),{eid:e.id,uid:CU.uid,ms:Date.now()}).then(function(){logEv("opslaan",e.title||"Evenement");toast("Opgeslagen. Je vindt het onder Opgeslagen.")}).catch(function(){toast("Opslaan is niet gelukt. Controleer de Firestore-regels.")})
 }
 function share(e){
+ logEv("deel",e.title||"Evenement");
  var url=location.href.split("#")[0]+"#e-"+e.id,when=e.date?fdate(e.date,e.time):"",ds=(e.desc||"").replace(/\s+/g," ").trim();
  if(ds.length>140)ds=ds.slice(0,137)+"…";
  var text=[e.title||"RVST",when?"\uD83D\uDCC5 "+when:"",ds].filter(Boolean).join("\n"),data={title:e.title||"RVST",text:text,url:url};
@@ -575,7 +550,9 @@ function share(e){
 function addComment(e,R){
  var t=R.inp.value.trim();if(!t||!CU||!db)return;
  R.inp.value="";
- setDoc(doc(collection(db,"comments")),{eid:e.id,uid:CU.uid,name:myName(),role:roleIcon(MYDOC),text:t.slice(0,300),ms:Date.now()}).catch(function(){R.inp.value=t;toast("Reactie plaatsen is niet gelukt. Controleer de Firestore-regels.")})
+ setDoc(doc(collection(db,"comments")),{eid:e.id,uid:CU.uid,name:myName(),role:roleIcon(MYDOC),text:t.slice(0,300),ms:Date.now()})
+  .then(function(){logEv("reactie",(e.title||"Evenement")+": "+t.slice(0,60))})
+  .catch(function(){R.inp.value=t;toast("Reactie plaatsen is niet gelukt. Controleer de Firestore-regels.")})
 }
 function delEv(e){
  if(!isOwner()||!confirm("Dit evenement verwijderen? Likes en reacties verdwijnen ook."))return;
@@ -624,7 +601,7 @@ $("cf").onsubmit=function(ev){ev.preventDefault();
  withLoad("pub","Evenement plaatsen…",setDoc(doc(collection(db,"events")),data)).then(function(){$("comp").close();toast("Evenement geplaatst. Gebruikers krijgen een melding.");
   var nt="Nieuw evenement: "+t+" op "+fdate(dt,tm)+". Kijk snel op de website!";
   setDoc(doc(collection(db,"notifications")),{text:nt,all:true,to:[],createdMs:Date.now(),by:CU.uid,byName:myName()}).catch(function(){});
-  try{window.dispatchEvent(new CustomEvent("rvst-new-event",{detail:{text:nt}}))}catch(x){}
+  try{window.dispatchEvent(new CustomEvent("rvst-new-event",{detail:{text:nt,title:t,date:dt,time:tm}}))}catch(x){}
   window.scrollTo({top:$("feedTop").offsetTop-80,behavior:"smooth"})}).catch(function(x){$("cE").textContent=msg(x)})
 };
 
@@ -634,28 +611,16 @@ function showProf(){
  var u=me();if(!u)return;var pf=$("pf");pf.innerHTML="";
  var add=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;n.textContent=x;pf.appendChild(n);return n};
  add("div","idh","MIJN PROFIEL");
- phSet(add("div","avb",""),u.photo,ini(u.first+" "+u.last));
- add("h2","",(roleIcon(u)?roleIcon(u)+" ":"")+(u.first+" "+(u.last||"")).trim()).id="pt";
+ phSet(add("div","avb",""),u.photo,ini(u.first));
+ add("h2","",(roleIcon(u)?roleIcon(u)+" ":"")+u.first).id="pt";
  if(roleName(u))add("span","role",roleIcon(u)+" "+roleName(u));
- [["Gebruikersnaam",u.first],["Achternaam",u.last||"-"],["Rugnummer",nT(u.num)],["Voetbal.nl",u.voetbalnl||"-"],["Leeftijd",aT(u.age)],["E-mail",u.email]].forEach(function(x){var r=add("div","pr","");[x[0],x[1]].forEach(function(t){var s=document.createElement("span");s.textContent=t||"-";r.appendChild(s)})});
+ [["Naam",u.first],["Leeftijd",aT(u.age)],["E-mail",u.email]].forEach(function(x){var r=add("div","pr","");[x[0],x[1]].forEach(function(t){var s=document.createElement("span");s.textContent=t||"-";r.appendChild(s)})});
  var sb=add("button","sec","Opgeslagen evenementen ("+Object.keys(SAVED).filter(function(k){return EV.some(function(e){return e.id===k})}).length+")");sb.style.marginTop="8px";
  sb.onclick=function(){$("prof").close();setTab("saved");$("feedTop").scrollIntoView({behavior:"smooth"})};
  pushUi(add,u);
- if(!u.approved){add("p","pk",u.rejected?"Je aanvraag is afgewezen.":"Je account wacht op goedkeuring van een beheerder.").style.marginTop="10px"}
- if(u.admin===true){
-  var wait=ALL.filter(function(x){return !x.approved&&!x.rejected});
-  add("p","pk","Aanvragen om goed te keuren ("+wait.length+")").style.marginTop="14px";
-  wait.forEach(function(x){
-   var r=document.createElement("div");r.className="pq";
-   var t=document.createElement("span");t.textContent=x.first+" "+x.last+(x.num?" \u00B7 #"+x.num:"");
-   var bx=document.createElement("div");
-   var yes=document.createElement("button");yes.type="button";yes.className="vw";yes.textContent="Bekijk profiel";yes.onclick=function(){showRev(x)};
-   bx.appendChild(yes);r.appendChild(t);r.appendChild(bx);pf.appendChild(r)});
-  if(!wait.length)add("p","pk","Geen openstaande aanvragen.")
- }
  var eb=add("button","sec","Profiel bewerken");eb.style.marginTop="16px";eb.onclick=editProf;
  add("button","go","Uitloggen").onclick=function(){signOut(auth).then(function(){$("prof").close()})};
- add("p","pk",u.owner===true&&u.admin===true?"Je bent hoofdbeheerder: jij plaatst en verwijdert evenementen met de + bovenin.":u.admin===true?"Je bent beheerder: je helpt mee met aanvragen, meldingen en berichten.":"Je kunt evenementen liken, delen, opslaan en erop reageren.");
+ add("p","pk",u.owner===true&&u.admin===true?"Je bent hoofdbeheerder: jij plaatst evenementen met de + bovenin en beheert de beheerders.":u.admin===true?"Je bent beheerder: je helpt mee met meldingen en berichten.":"Je kunt evenementen liken, delen, opslaan en erop reageren.");
  if(!$("prof").open)$("prof").showModal();
 }
 function readPhoto(file){
@@ -677,7 +642,7 @@ function editProf(){
  var pf=$("pf");pf.innerHTML="";
  var add=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;n.textContent=x;pf.appendChild(n);return n};
  add("div","idh","PROFIEL BEWERKEN");
- var ints=ini(u.first+" "+u.last),av=add("div","avb","");phSet(av,u.photo,ints);
+ var ints=ini(u.first),av=add("div","avb","");phSet(av,u.photo,ints);
  var fm=document.createElement("form");fm.className="tf";fm.noValidate=true;pf.appendChild(fm);
  var inputs={};
  var fld=function(key,label,type,val,wide,ac){var l=document.createElement("label");if(wide)l.className="w";l.appendChild(document.createTextNode(label));
@@ -694,11 +659,8 @@ function editProf(){
   file.value=""};
  del.onclick=function(){PHOTO="";phSet(av,"",ints)};
  pr.appendChild(pick);pr.appendChild(del);fm.appendChild(pr);fm.appendChild(file);
- fld("first","Gebruikersnaam","text",u.first,false,"nickname");
- fld("last","Achternaam (niet verplicht)","text",u.last||"",false,"family-name");
- var rn=fld("num","Rugnummer (niet verplicht)","number",u.num,false);rn.min="1";rn.max="99";
- var ra=fld("age","Leeftijd (niet verplicht)","number",u.age,false);ra.min="5";ra.max="99";
- fld("vnl","Voetbal.nl accountnaam (niet verplicht)","text",u.voetbalnl||"",true,"off");
+ fld("first","Naam","text",u.first,false,"name");
+ var ra=fld("age","Leeftijd","number",u.age,false);ra.min="5";ra.max="99";
  fld("mail","E-mail","email",u.email||"",true,"email");
  fld("pw","Huidig wachtwoord (alleen nodig als je je e-mail wijzigt)","password","",true,"current-password");
  fm.appendChild(err);
@@ -709,13 +671,13 @@ function editProf(){
  bt.appendChild(sv);bt.appendChild(cn);fm.appendChild(bt);
  fm.onsubmit=function(e){e.preventDefault();
   var g=function(k){return inputs[k].value.trim()};
-  var nv={first:g("first"),last:g("last"),num:g("num")?+g("num"):null,voetbalnl:g("vnl"),age:g("age")?+g("age"):null},mail=g("mail");
-  if(!nv.first||!mail){err.textContent="Vul je gebruikersnaam en e-mail in.";return}
+  var nv={first:g("first"),age:g("age")?+g("age"):null},mail=g("mail");
+  if(!nv.first||!mail){err.textContent="Vul je naam en e-mail in.";return}
+  if(nv.first.length<2){err.textContent="Je naam moet minstens 2 tekens hebben.";return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent="Dit e-mailadres lijkt niet te kloppen.";return}
-  if(nv.num!==null&&!(nv.num>=1&&nv.num<=99&&nv.num%1===0)){err.textContent="Rugnummer moet tussen 1 en 99 liggen.";return}
-  if(nv.age!==null&&!(nv.age>=5&&nv.age<=99&&nv.age%1===0)){err.textContent="Leeftijd moet tussen 5 en 99 liggen.";return}
-  var LB={first:"Gebruikersnaam",last:"Achternaam",num:"Rugnummer",voetbalnl:"Voetbal.nl",age:"Leeftijd"},ch={},det=[];
-  Object.keys(nv).forEach(function(k){var o=u[k]==null?null:u[k];if(nv[k]!==o){ch[k]=nv[k];det.push(LB[k]+" \u2192 "+(nv[k]===null?"leeg":nv[k]))}});
+  if(nv.age===null||!(nv.age>=5&&nv.age<=99&&nv.age%1===0)){err.textContent="Leeftijd moet tussen 5 en 99 liggen.";return}
+  var LB={first:"Naam",age:"Leeftijd"},ch={},det=[];
+  Object.keys(nv).forEach(function(k){var o=u[k]==null?null:u[k];if(nv[k]!==o){ch[k]=nv[k];det.push(LB[k]+" \u2192 "+nv[k])}});
   if(PHOTO!==undefined&&PHOTO!==(u.photo||"")){ch.photo=PHOTO;det.push(PHOTO?"Foto gewijzigd":"Foto verwijderd")}
   var newMail=mail.toLowerCase()!==String(u.email||"").toLowerCase();
   if(!det.length&&!newMail){err.textContent="Je hebt niets gewijzigd.";return}
@@ -723,27 +685,12 @@ function editProf(){
   sv.disabled=true;err.textContent="";
   var step=Promise.resolve();
   if(newMail)step=reauthenticateWithCredential(CU,EmailAuthProvider.credential(CU.email,g("pw"))).then(function(){return verifyBeforeUpdateEmail(CU,mail)}).then(function(){det.push("E-mail (bevestiging verstuurd)")});
-  withLoad("prof","Opslaan…",step.then(function(){return Object.keys(ch).length?updateDoc(doc(db,"players",CU.uid),ch):null}))
+  withLoad("prof","Opslaan…",step.then(function(){return Object.keys(ch).length?setDoc(doc(db,"players",CU.uid),ch,{merge:true}):null}))
    .then(function(){logEv("bewerkt",det.join("; "));EDITING=false;showProf();toast(newMail?"Opgeslagen. Bevestig je nieuwe e-mail via de mail die we je gestuurd hebben.":"Je profiel is opgeslagen.")})
    .catch(function(x){sv.disabled=false;var c=(x&&x.code)||"";
     err.textContent=(c==="auth/wrong-password"||c==="auth/invalid-credential")?"Je wachtwoord klopt niet.":c==="auth/requires-recent-login"?"Log opnieuw in en probeer het nog eens.":msg(x)})
  };
  $("pf").scrollTop=0;$("prof").scrollTop=0;if(!$("prof").open)$("prof").showModal();
-}
-function showRev(x){
- var d=$("rev"),pf=$("revc");pf.innerHTML="";
- var add=function(t,c,v){var n=document.createElement(t);if(c)n.className=c;n.textContent=v;pf.appendChild(n);return n};
- add("div","idh","AANVRAAG");
- var nm=x.first+" "+x.last;
- phSet(add("div","avb",""),x.photo,ini(nm));
- add("h2","",nm).id="revt";
- [["Naam",x.first],["Achternaam",x.last],["Rugnummer",nT(x.num)],["Voetbal.nl",x.voetbalnl||"-"],["Leeftijd",aT(x.age)],["E-mail",EM[x.id]||"onbekend (zie Firebase > Authentication)"]].forEach(function(r){var row=add("div","pr","");[r[0],r[1]].forEach(function(t){var s=document.createElement("span");s.textContent=t;row.appendChild(s)})});
- var bt=document.createElement("div");bt.className="btns";pf.appendChild(bt);
- var set=function(data){updateDoc(doc(db,"players",x.id),data).then(function(){d.close()}).catch(function(e){alert(msg(e))})};
- var ok2=document.createElement("button");ok2.type="button";ok2.className="go";ok2.textContent="Goedkeuren";ok2.onclick=function(){set({approved:true})};
- var no2=document.createElement("button");no2.type="button";no2.className="sec";no2.textContent="Weigeren";no2.onclick=function(){set({rejected:true})};
- bt.appendChild(ok2);bt.appendChild(no2);
- d.showModal()
 }
 
 /* ===== INLOGGEN / REGISTREREN ===== */
@@ -757,30 +704,28 @@ $("fl").onsubmit=function(e){e.preventDefault();
   err.textContent=(x.code==="auth/invalid-credential"||x.code==="auth/wrong-password"||x.code==="auth/user-not-found")?"E-mail of wachtwoord klopt niet.":msg(x)})
 };
 $("fr").onsubmit=function(e){e.preventDefault();
- var v=function(i){return $(i).value.trim()},err=$("er"),un=v("rn"),em=v("re"),pw=$("rp").value;
+ var v=function(i){return $(i).value.trim()},err=$("er"),nm=v("rn"),ag=v("ra"),em=v("re"),pw=$("rp").value;
  if(!auth){err.textContent=fbMsg;return}
- if(!un||!em||!pw){err.textContent="Vul alle velden in.";return}
- if(un.length<2){err.textContent="Je gebruikersnaam moet minstens 2 tekens hebben.";return}
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent="Dit e-mailadres lijkt niet te kloppen. Verzin er gerust een, bijvoorbeeld naam@rvst.nl.";return}
+ if(!nm||!ag||!em||!pw){err.textContent="Vul alle velden in.";return}
+ if(nm.length<2){err.textContent="Je naam moet minstens 2 tekens hebben.";return}
+ var ageNum=+ag;
+ if(!(ageNum>=5&&ageNum<=99&&ageNum%1===0)){err.textContent="Vul een geldige leeftijd in (tussen 5 en 99).";return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){err.textContent="Vul een geldig e-mailadres in.";return}
  if(pw.length<8){err.textContent="Wachtwoord moet minstens 8 tekens hebben.";return}
- wantProf=true;
+ wantProf=false;
  withLoad("reg","Account maken…",createUserWithEmailAndPassword(auth,em,pw).then(function(c){
-  return setDoc(doc(db,"players",c.user.uid),{first:un.slice(0,30),last:"",num:null,club:"",voetbalnl:"",age:null,goals:0,awards:0,approved:false}).then(function(){return setDoc(doc(db,"private",c.user.uid),{email:em})})
- })).then(function(){$("fr").reset();err.textContent="";$("auth").close()}).catch(function(x){wantProf=false;err.textContent=msg(x)})
+  return setDoc(doc(db,"players",c.user.uid),{first:nm.slice(0,30),last:"",age:ageNum,approved:true}).then(function(){return setDoc(doc(db,"private",c.user.uid),{email:em})})
+ })).then(function(){$("fr").reset();err.textContent="";$("auth").close();toast("Welkom "+nm+"! Je account is klaar.")}).catch(function(x){err.textContent=msg(x)})
 };
 document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){b.closest("dialog").close()}});
-["auth","prof","rev","comp","lnk"].forEach(function(i){$(i).onclick=function(e){if(e.target===this&&!(i==="auth"&&!CU))this.close()}});
+["auth","prof","comp","lnk"].forEach(function(i){$(i).onclick=function(e){if(e.target===this&&!(i==="auth"&&!CU))this.close()}});
 $("auth").addEventListener("cancel",function(e){if(!CU)e.preventDefault()});
-$("wipok").onclick=function(){$("wip").close()};
 $("prof").addEventListener("close",function(){EDITING=false});
-$("wip").addEventListener("close",function(){if(CU&&auth&&!allowed())signOut(auth)});
 
-/* ===== DATA (alleen voor goedgekeurde gebruikers) ===== */
+/* ===== DATA ===== */
 function startData(){
  if(dataOn||!db||!CU)return;dataOn=true;evLoaded=false;
- ldOn("events","Evenementen laden…");
- setTimeout(function(){if(!evLoaded){ldOff("events");toast("Laden duurt langer dan normaal. Controleer je verbinding.")}},10000);
- var uid=CU.uid,done=function(){evLoaded=true;ldOff("events")};
+ var uid=CU.uid,done=function(){evLoaded=true};
  SUBS.push(onSnapshot(query(collection(db,"events"),orderBy("ms","desc")),function(s){
   EV=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});done();renderFeed()
  },function(){EV=[];done();renderFeed();toast("Evenementen laden is mislukt. Controleer de Firestore-regels.")}));
@@ -797,10 +742,10 @@ function startData(){
  SUBS.push(onSnapshot(doc(db,"settings","links"),function(d){LINKS=d.exists()?d.data():{};renderLinks()},function(){}));
 }
 function stopData(){
- if(!dataOn)return;SUBS.forEach(function(f){f()});SUBS=[];dataOn=false;evLoaded=false;ldOff("events");
+ if(!dataOn)return;SUBS.forEach(function(f){f()});SUBS=[];dataOn=false;evLoaded=false;
  EV=[];LK={};COM={};SAVED={};OPEN={};renderFeed(true)
 }
-function syncData(){if(CU&&docLoaded&&allowed())startData();else stopData()}
+function syncData(){if(CU)startData();else stopData()}
 
 paint();
 buildFilters();
@@ -816,30 +761,30 @@ renderLinks();
   app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);if(!CU){$("el").textContent="";$("er").textContent=""}
  }catch(e){ok=false;authKnown=true;fbMsg="Firebase kon niet geladen worden. Controleer je verbinding en de config.";$("el").textContent=fbMsg;$("er").textContent=fbMsg;gate();return}
 
- var uMine=null,uAll=null,uEm=null,uAct=null;
- function refresh(){renderAdmins();paint();if(wantProf&&me()){wantProf=false;if(allowed())showProf()}else if($("prof").open&&allowed()&&!EDITING)showProf();maybeWip();syncData();renderLinks();renderFeed()}
+ var uMine=null,uAll=null,uEm=null;
+ function refresh(){renderAdmins();paint();if(wantProf&&me()){wantProf=false;showProf()}else if($("prof").open&&!EDITING)showProf();syncData();renderLinks();renderFeed()}
  var uPl=null;
-  onAuthStateChanged(auth,function(u){
+ onAuthStateChanged(auth,function(u){
   CU=u;MYDOC=null;ALL=[];EM={};LG=false;docLoaded=false;authKnown=true;
-  if(uPl){uPl();uPl=null}if(uMine){uMine();uMine=null}if(uAll){uAll();uAll=null}if(uEm){uEm();uEm=null}if(uAct){uAct();uAct=null}
+  if(uPl){uPl();uPl=null}if(uMine){uMine();uMine=null}if(uAll){uAll();uAll=null}if(uEm){uEm();uEm=null}
   paint();
   if(!u){PL=[];osDo(function(OS){return OS.logout()});refresh();return}
-  uPl=onSnapshot(query(collection(db,"players"),where("approved","==",true)),function(s){PL=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});refresh()},function(){});
+  uPl=onSnapshot(query(collection(db,"players"),where("admin","==",true)),function(s){PL=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});refresh()},function(){});
   osDo(function(OS){return OS.login(u.uid)});
   getDoc(doc(db,"private",u.uid)).then(function(d){if(!d.exists())return setDoc(doc(db,"private",u.uid),{email:u.email});if(d.data().email!==u.email)return updateDoc(doc(db,"private",u.uid),{email:u.email})}).catch(function(){});
   uMine=onSnapshot(doc(db,"players",u.uid),function(d){
-   MYDOC=d.exists()?Object.assign({id:d.id},d.data()):null;docLoaded=true;if(MYDOC&&!LG){LG=true;logEv("login","")}
-   if(MYDOC){var tg={naam:myName(),rol:MYDOC.owner===true?"hoofdbeheerder":MYDOC.admin===true?"beheerder":"speler"},tk=JSON.stringify(tg);if(tk!==osTagKey){osTagKey=tk;osDo(function(OS){OS.User.addTags(tg)})}}
-   if(MYDOC&&MYDOC.admin===true&&!uAll){uAll=onSnapshot(collection(db,"players"),function(s){ALL=s.docs.map(function(x){return Object.assign({id:x.id},x.data())});refresh()},function(){});uEm=onSnapshot(collection(db,"private"),function(s){EM={};s.docs.forEach(function(x){EM[x.id]=x.data().email});if($("rev").open){}},function(){})}
+   MYDOC=d.exists()?Object.assign({id:d.id},d.data()):{};docLoaded=true;if(!LG){LG=true;logEv("login","")}
+   var tg={naam:myName(),rol:MYDOC.owner===true?"hoofdbeheerder":MYDOC.admin===true?"beheerder":"gebruiker"},tk=JSON.stringify(tg);
+   if(tk!==osTagKey){osTagKey=tk;osDo(function(OS){OS.User.addTags(tg)})}
+   if(MYDOC&&MYDOC.admin===true&&!uAll){uAll=onSnapshot(collection(db,"players"),function(s){ALL=s.docs.map(function(x){return Object.assign({id:x.id},x.data())});refresh()},function(){});uEm=onSnapshot(collection(db,"private"),function(s){EM={};s.docs.forEach(function(x){EM[x.id]=x.data().email})},function(){})}
    if(!(MYDOC&&MYDOC.admin===true)&&uAll){uAll();uAll=null;ALL=[];if(uEm){uEm();uEm=null}}
    refresh()
-  },function(){MYDOC=null;docLoaded=true;wantProf=false;refresh()})
+  },function(){MYDOC={};docLoaded=true;wantProf=false;refresh()})
  });
  gate();
 })();
 </script>
-<script type="module" src="preorder.js?v=20261131"></script>
-<script type="module" src="adminpanel.js?v=20261131"></script>
-<script type="module" src="community.js?v=20261131"></script>
+<script type="module" src="adminpanel.js?v=20261203"></script>
+<script type="module" src="community.js?v=20261203"></script>
 </body>
 </html>
