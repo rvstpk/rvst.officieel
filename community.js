@@ -1,66 +1,87 @@
 /* COMMUNITY: partners/sponsors-logo's + berichten tussen gebruikers en admins
-   1) Admins zien in de footer een plus-vakje om een logo toe te voegen (en een kruisje om te verwijderen). Bezoekers zien alleen de logo's.
-   2) Ingelogde gebruikers krijgen rechtsonder een knop "Berichten": een gesprek met de admins over
-      suggesties, bugs/problemen of een aantal goals dat niet klopt. Admins zien alle gesprekken, antwoorden en markeren ze als afgehandeld.
-   Firestore-collecties: partners, chats, msgs  (regels: zie firestore-regels-toevoegen.txt) */
+   1) Admins zien in de footer een plus-vakje om een logo toe te voegen (en een kruisje om te verwijderen).
+   2) Ingelogde gebruikers krijgen rechtsonder een knop "Berichten" in dezelfde stijl als index.html:
+      - Categorieën: Vragen en ideeën voor evenementen, Bugs en problemen melden, Sponsor worden
+      - Admins moeten een ticket eerst claimen; alleen degene die het ticket behandelt kan antwoorden of toestemming vrijgeven
+      - Snelle teksten voor admins ("Hallo hoe kan ik u helpen?")
+      - OneSignal pushmeldingen bij nieuwe berichten en antwoorden */
 import {getApps,getApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,collection,doc,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,orderBy,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const css=`
-#chat-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;gap:8px;font:700 .95rem Archivo,system-ui,sans-serif;color:#fff;cursor:pointer;padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:var(--glass-spec),var(--glass-bg);backdrop-filter:blur(22px) saturate(2) brightness(1.1);-webkit-backdrop-filter:blur(22px) saturate(2) brightness(1.1);box-shadow:var(--glass-sh),0 0 18px rgba(255,214,10,.28);transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
-#chat-fab:hover{transform:translateY(-2px) scale(1.04)}#chat-fab:active{transform:scale(.97)}
+#chat-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;gap:8px;font:800 .95rem Archivo,system-ui,sans-serif;color:#fff;cursor:pointer;padding:12px 20px;border-radius:999px;border:2px solid rgba(255,255,255,.22);background:#0c1233;box-shadow:0 10px 28px rgba(12,18,51,.35);transition:transform .2s}
+#chat-fab:hover{transform:translateY(-2px)}#chat-fab:active{transform:scale(.97)}
 #chat-fab.on{display:flex}
-#chat-fab b{min-width:22px;height:22px;display:none;place-items:center;border-radius:999px;background:#d6213a;color:#fff;font-size:.78rem;padding:0 6px}
+#chat-fab b{min-width:22px;height:22px;display:none;place-items:center;border-radius:999px;background:#f5c24a;color:#0c1233;font-size:.78rem;padding:0 6px}
 #chat-fab b.has{display:grid}
-html.pre-blocked #chat-fab{display:none!important}
-#chatd{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:1px solid rgba(255,255,255,.4);border-radius:30px;color:#fff;font-family:Archivo,system-ui,sans-serif;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 42%,rgba(255,255,255,.12)),rgba(6,28,16,.62);backdrop-filter:blur(26px) saturate(2);-webkit-backdrop-filter:blur(26px) saturate(2);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.7),0 30px 80px rgba(0,0,0,.55)}
+
+#chatd{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:0;border-radius:28px;color:#0c1233;font-family:Archivo,system-ui,sans-serif;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(12,18,51,.5);margin:auto}
 #chatd[open]{display:flex;flex-direction:column}
-#chatd::backdrop{background:rgba(3,12,7,.75);backdrop-filter:blur(6px)}
-.cm-h{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;margin:10px 10px 0;padding:10px 12px 10px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.34);font:700 .85rem "Archivo Narrow",sans-serif;letter-spacing:.2em;color:#ffe27a;background:var(--glass-spec),var(--glass-bg);backdrop-filter:blur(22px) saturate(2) brightness(1.1);-webkit-backdrop-filter:blur(22px) saturate(2) brightness(1.1);box-shadow:var(--glass-sh)}
-.cm-x{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.08));box-shadow:inset 0 1px 1px rgba(255,255,255,.8);color:#fff;font-size:1.3rem;cursor:pointer;line-height:1}
-.cm-b{flex:1;min-height:0;overflow-y:auto;padding:14px 18px 20px}
-.cm-intro{margin:4px 0 14px;opacity:.85;line-height:1.45}
-.cm-note{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,226,70,.12);border:1px solid rgba(255,226,70,.4);font-size:.88rem;color:#ffeeb0}
-.cm-th{display:flex;flex-direction:column;gap:10px;max-height:min(44vh,360px);overflow-y:auto;padding:2px 2px 6px}
-.cm-m{max-width:86%;padding:10px 13px;border-radius:18px;font-size:.95rem;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))}
-.cm-m.me{align-self:flex-end;color:#2a1c00;border-color:rgba(255,255,255,.8);background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 55%),linear-gradient(90deg,#ffe246,#ebb600)}
-.cm-m small{display:block;margin-bottom:4px;font-size:.74rem;opacity:.75;white-space:normal}
-.cm-m i{font-style:normal;display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.18);font-weight:700}
-.cm-m .cl{display:block;margin-top:6px;font-weight:700;white-space:normal}
-.cm-seg{display:flex;flex-wrap:wrap;gap:6px;padding:4px;margin-top:14px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
-.cm-seg button{flex:1 1 auto;font:600 .88rem Archivo,sans-serif;color:#fff;background:none;border:0;border-radius:999px;padding:9px 10px;cursor:pointer}
-.cm-seg button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.12));box-shadow:inset 0 1px 1px rgba(255,255,255,.8)}
-#chatd label{display:block;margin:12px 0 6px;font-size:.84rem;opacity:.85}
-#chatd textarea,#chatd input[type=number]{width:100%;font:inherit;font-size:1rem;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:11px 13px;box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
-#chatd textarea{min-height:96px;resize:vertical;margin-top:12px}
-.cm-cnt{display:block;text-align:right;font-size:.74rem;opacity:.7;margin-top:3px}
+#chatd::backdrop{background:rgba(12,18,51,.72)}
+.cm-h{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 14px 22px;background:#0c1233;color:#fff;font:800 .95rem Archivo,sans-serif;letter-spacing:.08em}
+.cm-h span{display:flex;align-items:center;gap:8px}
+.cm-h span::before{content:"";width:10px;height:10px;border-radius:50%;background:#f5c24a}
+.cm-x{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.4rem;cursor:pointer;line-height:1}
+.cm-x:hover{background:rgba(255,255,255,.24)}
+
+.cm-b{flex:1;min-height:0;overflow-y:auto;padding:16px 20px 22px}
+.cm-intro{margin:2px 0 14px;color:#2b3358;line-height:1.5;font-size:.95rem}
+.cm-note{margin:12px 0 0;padding:11px 14px;border-radius:16px;background:#f3f5ff;border:1.5px solid #dfe4ff;font-size:.88rem;font-weight:600;color:#2b3358}
+
+.cm-th{display:flex;flex-direction:column;gap:10px;max-height:min(44vh,360px);overflow-y:auto;padding:4px 2px 8px}
+.cm-m{max-width:86%;padding:11px 14px;border-radius:18px;font-size:.95rem;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;border:1.5px solid #dfe4ff;background:#f3f5ff;color:#0c1233}
+.cm-m.me{align-self:flex-end;color:#fff;border-color:#2f4bd6;background:#4a6cff}
+.cm-m small{display:block;margin-bottom:4px;font-size:.75rem;font-weight:700;color:#5d668f;white-space:normal}
+.cm-m.me small{color:rgba(255,255,255,.85)}
+.cm-m i{font-style:normal;display:inline-block;margin-right:6px;padding:2px 9px;border-radius:999px;background:#fff;color:#2f4bd6;font-weight:800;font-size:.72rem;border:1px solid #dfe4ff}
+.cm-m.me i{background:rgba(12,18,51,.35);color:#fff;border-color:transparent}
+
+.cm-seg{display:flex;flex-wrap:wrap;gap:6px;padding:5px;margin-top:12px;border-radius:18px;background:#f3f5ff}
+.cm-seg button{flex:1 1 auto;font:800 .84rem Archivo,sans-serif;color:#5d668f;background:none;border:0;border-radius:14px;padding:10px 10px;cursor:pointer;text-align:center}
+.cm-seg button[aria-pressed="true"]{background:#0c1233;color:#fff}
+
+#chatd label{display:block;margin:12px 0 6px;font-weight:700;font-size:.85rem;color:#0c1233}
+#chatd textarea{width:100%;font:inherit;font-size:1rem;color:#0c1233;background:#f3f5ff;border:1.5px solid #dfe4ff;border-radius:14px;padding:12px 14px;min-height:96px;resize:vertical;margin-top:10px}
+#chatd textarea:focus{outline:3px solid rgba(74,108,255,.35);border-color:#4a6cff}
+.cm-cnt{display:block;text-align:right;font-size:.78rem;color:#5d668f;font-weight:600;margin-top:4px}
+
+.cm-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cm-quick button{font:700 .84rem Archivo,sans-serif;color:#0c1233;background:#f3f5ff;border:1.5px solid #dfe4ff;border-radius:999px;padding:8px 14px;cursor:pointer}
+.cm-quick button:hover{background:#dfe4ff}
+
 .cm-btns{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
 .cm-btns.two{grid-template-columns:1fr 1fr}
-.cm-go{font:700 1.05rem "Archivo Narrow",sans-serif;color:#0f1a13;padding:12px 18px;border-radius:999px;cursor:pointer;border:1px solid rgba(255,255,255,.75);background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 55%),linear-gradient(90deg,rgba(255,226,70,.95),rgba(235,182,0,.98));box-shadow:inset 0 1px 1px #fff,0 0 14px rgba(255,214,10,.4)}
-.cm-go:disabled{opacity:.5}
-.cm-no{font:600 1rem Archivo,sans-serif;color:#fff;padding:12px 18px;border-radius:999px;cursor:pointer;border:1px solid rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.06))}
-.cm-st{min-height:1.3em;margin-top:10px;font-size:.9rem;text-align:center;color:#ffeeb0}
-.cm-it{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:10px 12px;text-align:left;font:inherit;color:#fff;cursor:pointer;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03))}
-.cm-it:hover{border-color:rgba(255,255,255,.7)}
-.cm-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 1.2rem "Archivo Narrow",sans-serif;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.6),transparent 52%),#1f9d55;box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+.cm-go{font:800 1rem Archivo,sans-serif;color:#0c1233;padding:13px 20px;border-radius:999px;cursor:pointer;border:2px solid transparent;background:#f5c24a;box-shadow:0 6px 16px rgba(224,165,38,.45)}
+.cm-go:disabled{opacity:.6;cursor:wait}
+.cm-no{font:800 .95rem Archivo,sans-serif;color:#0c1233;padding:12px 18px;border-radius:999px;cursor:pointer;border:2px solid #dfe4ff;background:#fff}
+.cm-no:hover{background:#f3f5ff}
+.cm-st{min-height:1.3em;margin-top:10px;font-size:.9rem;font-weight:700;text-align:center;color:#2f4bd6}
+
+.cm-it{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;text-align:left;font:inherit;color:#0c1233;cursor:pointer;border-radius:18px;border:1.5px solid #dfe4ff;background:#fff;box-shadow:0 4px 12px rgba(12,18,51,.06)}
+.cm-it:hover{border-color:#4a6cff;background:#f8f9ff}
+.cm-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 1.15rem Archivo,sans-serif;color:#fff;background:#4a6cff;box-shadow:0 0 0 2.5px #f5c24a}
 .cm-it span.t{flex:1;min-width:0}
-.cm-it strong{display:block;font:700 1.05rem "Archivo Narrow",sans-serif;text-transform:uppercase}
-.cm-it em{display:block;font-style:normal;font-size:.85rem;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cm-it small{flex:none;opacity:.7;font-size:.75rem}
-.cm-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#d6213a;box-shadow:0 0 10px #d6213a}
-.cm-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.cm-top strong{display:block;font:700 1.3rem "Archivo Narrow",sans-serif;text-transform:uppercase}
-.cm-top small{opacity:.75}
-.cm-back{font:600 .9rem Archivo,sans-serif;color:#fff;cursor:pointer;margin-bottom:10px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
-.cm-empty{padding:22px 0;text-align:center;opacity:.75}
-.cm-lock{flex:none;display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:1px 9px;border-radius:999px;font-size:.72rem;font-weight:700;color:#2a1c00;background:linear-gradient(90deg,#ffe246,#ebb600);white-space:nowrap}
-.cm-lock.other{color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4)}
-.cm-claim{margin-top:14px;padding:14px;border-radius:18px;border:1px solid rgba(255,226,70,.5);background:rgba(255,226,70,.1);text-align:center}
-.cm-claim p{margin:0 0 10px;font-size:.92rem;line-height:1.4;color:#ffeeb0}
+.cm-it strong{display:block;font:800 1.05rem Archivo,sans-serif;color:#0c1233}
+.cm-it em{display:block;font-style:normal;font-size:.86rem;color:#5d668f;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-it small{flex:none;color:#5d668f;font-weight:700;font-size:.76rem}
+.cm-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 8px rgba(255,45,45,.6)}
+
+.cm-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:18px;background:#f3f5ff;border:1px solid #dfe4ff}
+.cm-top strong{display:block;font:800 1.2rem Archivo,sans-serif;color:#0c1233}
+.cm-top small{color:#5d668f;font-weight:600}
+.cm-back{font:800 .88rem Archivo,sans-serif;color:#0c1233;cursor:pointer;margin-bottom:10px;padding:8px 15px;border-radius:999px;border:1.5px solid #dfe4ff;background:#fff}
+.cm-back:hover{background:#f3f5ff}
+.cm-empty{padding:24px 0;text-align:center;color:#5d668f;font-weight:600}
+
+.cm-lock{flex:none;display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:.74rem;font-weight:800;color:#0c1233;background:#f5c24a;white-space:nowrap}
+.cm-lock.other{color:#fff;background:#0c1233}
+.cm-claim{margin-top:14px;padding:14px;border-radius:18px;border:1.5px solid #dfe4ff;background:#f3f5ff;text-align:center}
+.cm-claim p{margin:0 0 10px;font-size:.92rem;font-weight:600;line-height:1.45;color:#0c1233}
 .cm-claim .cm-btns{margin-top:0}
-.cm-mine{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:9px 12px;border-radius:14px;background:rgba(255,226,70,.12);border:1px solid rgba(255,226,70,.4);font-size:.88rem;color:#ffeeb0}
-.cm-mine button{font:600 .82rem Archivo,sans-serif;color:#fff;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1)}
+.cm-mine{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 14px;border-radius:16px;background:#f3f5ff;border:1.5px solid #dfe4ff;font-size:.88rem;font-weight:700;color:#0c1233}
+.cm-mine button{font:800 .82rem Archivo,sans-serif;color:#0c1233;cursor:pointer;padding:7px 13px;border-radius:999px;border:1.5px solid #dfe4ff;background:#fff}
+.cm-mine button:hover{background:#dfe4ff}
 @media (prefers-reduced-motion:reduce){#chat-fab{transition:none}}
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
@@ -70,25 +91,40 @@ const ini=n=>String(n||"?").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2)
 const fmt=ms=>new Date(ms).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 const PHRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 const phOk=x=>typeof x==="string"&&x.length<300000&&PHRE.test(x);
-function phSet(e,src,txt){if(phOk(src)){e.style.backgroundImage='url("'+src+'")';e.style.backgroundSize="cover";e.style.backgroundPosition="center";e.textContent=""}else e.textContent=txt}
-const nameOf=x=>((x.first||"")+" "+(x.last||"")).trim()||"Onbekend";
-const TY={suggestie:"Suggestie",bug:"Bug of probleem",goals:"Goals kloppen niet"};
-const PH={suggestie:"Wat zou de website beter maken?",bug:"Wat ging er mis en waar zag je het? Beschrijf zo precies mogelijk wat je deed.",goals:"Leg uit waarom je aantal goals niet klopt, bijvoorbeeld wanneer je hebt gescoord."};
+function phSet(e,src,txt){if(phOk(src)){e.style.backgroundImage='url("'+src+'")';e.style.backgroundSize="cover";e.style.backgroundPosition="center";e.textContent=""}else{e.style.backgroundImage="";e.textContent=txt}}
+const nameOf=x=>((x.first||"")+" "+(x.last||"")).trim()||"Gebruiker";
+
+/* Categorieën gelijk aan "Neem contact met ons op" in index.html */
+const TY={
+ evenementen:"Vragen en ideeën voor evenementen",
+ bugs:"Bugs en problemen melden",
+ sponsor:"Sponsor worden"
+};
+const PH={
+ evenementen:"Heb je een vraag of een tof idee voor een 1v1, Penalty King Battle of ander evenement? Laat het weten!",
+ bugs:"Wat ging er mis en waar zag je het op de website? Beschrijf het zo duidelijk mogelijk.",
+ sponsor:"Wil je RVST sponsoren? Vertel wie je bent en hoe we kunnen samenwerken."
+};
+const QUICK_REPLIES=["Hallo hoe kan ik u helpen?"];
 const MAX=600;
 
 /* ---------- state ---------- */
 let db,auth,uid=null,ME=null,subs=[],roleSubs=[],roleOf=null;
 let PART=[],MY=null,MSGS=[],CH=[],ALLP=[],sel=null,tsub=null;
-let type="suggestie",draft="",claim="",status="",busy=false,filter="open";
-const isAdm=()=>!!(ME&&ME.admin===true);   /* admin = veld 'admin' in het spelersdocument (alleen zelf in Firebase te zetten) */
-const okMe=()=>!!(uid&&ME&&(ME.admin===true||(ME.rejected!==true&&ME.approved!==false)));
+let type="evenementen",draft="",status="",busy=false,filter="open";
+const isAdm=()=>!!(ME&&ME.admin===true);
+const okMe=()=>!!(uid&&ME!==null);
+
+function triggerPush(detail){
+ try{window.dispatchEvent(new CustomEvent("rvst-push",{detail}))}catch(e){}
+}
 
 /* ---------- DOM ---------- */
 const fab=h("button");fab.id="chat-fab";fab.type="button";fab.append("Berichten ",Object.assign(h("b"),{id:"chat-badge"}));document.body.appendChild(fab);
 const dlg=document.createElement("dialog");dlg.id="chatd";dlg.setAttribute("aria-label","Berichten");document.body.appendChild(dlg);
 
 const needs=c=>c.lastFrom==="user"&&!c.done;
-/* claimen: een admin neemt een gesprek over, zodat een andere admin het niet ook beantwoordt */
+/* Ticket-vergrendeling: alleen de admin die het ticket heeft geclaimd mag antwoorden of vrijgeven */
 const claimedBy=c=>c&&c.claimedBy||null;
 const claimedOther=c=>!!(c&&claimedBy(c)&&claimedBy(c)!==uid);
 const claimedMine=c=>!!(c&&claimedBy(c)&&claimedBy(c)===uid);
@@ -133,19 +169,12 @@ function thread(body,adminView){
   const b=h("div","cm-m"+(mine?" me":""));
   const s=h("small");
   if(m.from==="user"&&TY[m.type])s.appendChild(h("i",null,TY[m.type]));
-  s.append((m.from==="admin"?(m.name||"Admin"):(adminView?(m.name||"Gebruiker"):"Jij"))+" · "+fmt(m.ms));
+  s.append((m.from==="admin"?(m.name||"Beheerder"):(adminView?(m.name||"Gebruiker"):"Jij"))+" · "+fmt(m.ms));
   b.appendChild(s);b.append(m.text);
-  if(typeof m.claim==="number"){
-   let t="Volgens de gebruiker klopt: "+m.claim+" goals";
-   if(adminView){const p=ALLP.find(a=>a.id===uidOfThread());if(p)t+=" (nu op de site: "+(p.goals||0)+")"}
-   else t="Jij geeft aan: "+m.claim+" goals";
-   b.appendChild(h("span","cl",t));
-  }
   th.appendChild(b);
  });
  body.appendChild(th);
 }
-const uidOfThread=()=>sel;
 
 function composer(body,adm){
  if(adm){
@@ -153,32 +182,40 @@ function composer(body,adm){
   if(!claimedMine(c)){
    const box=h("div","cm-claim");
    if(claimedOther(c)){
-    box.appendChild(h("p",null,"🔒 "+(c.claimedByName||"Een andere admin")+" behandelt dit bericht al. Jij kunt niet antwoorden, zodat jullie elkaar niet in de weg zitten."));
-    const bt=h("div","cm-btns"),ov=h("button","cm-no","Toch overnemen");ov.type="button";ov.disabled=busy;
-    ov.onclick=()=>{if(confirm("Weet je zeker dat je dit bericht van "+(c.claimedByName||"de andere admin")+" wilt overnemen?"))claimChat(true)};
-    bt.appendChild(ov);box.appendChild(bt);
+    /* Alleen degene die het ticket behandelt kan toestemming vrijgeven; andere admins kunnen dit niet overnemen */
+    box.appendChild(h("p",null,"🔒 "+(c.claimedByName||"Een andere beheerder")+" behandelt dit ticket al. Alleen "+(c.claimedByName||"die beheerder")+" kan het ticket vrijgeven om jou toegang te geven."));
    }else{
-    box.appendChild(h("p",null,"Claim dit bericht voordat je antwoordt. Dan weten de andere admins dat jij het behandelt."));
-    const bt=h("div","cm-btns"),cl=h("button","cm-go","Claim dit bericht");cl.type="button";cl.disabled=busy;cl.onclick=()=>claimChat(false);
+    box.appendChild(h("p",null,"Claim dit ticket voordat je antwoordt. Zo weet iedereen dat jij dit bericht behandelt en kan niemand anders ertussen komen."));
+    const bt=h("div","cm-btns"),cl=h("button","cm-go","Ticket claimen");cl.type="button";cl.disabled=busy;cl.onclick=()=>claimChat();
     bt.appendChild(cl);box.appendChild(bt);
    }
    body.appendChild(box);body.appendChild(h("p","cm-st",status));
-   const dn=h("div","cm-btns"),dd=h("button","cm-no",c&&c.done?"Heropenen":"Afgehandeld");dd.type="button";dd.onclick=toggleDone;dn.appendChild(dd);body.appendChild(dn);
    return;
   }
-  const mine=h("div","cm-mine");mine.appendChild(h("span",null,"🔒 Jij behandelt dit bericht"));
-  const rl=h("button",null,"Vrijgeven");rl.type="button";rl.onclick=releaseChat;mine.appendChild(rl);body.appendChild(mine);
+  const mine=h("div","cm-mine");mine.appendChild(h("span",null,"🔒 Jij behandelt dit ticket"));
+  const rl=h("button",null,"Toestemming vrijgeven");rl.type="button";rl.onclick=releaseChat;mine.appendChild(rl);body.appendChild(mine);
+
+  /* Snelle teksten voor admins */
+  body.appendChild(h("label",null,"Snelle teksten"));
+  const qr=h("div","cm-quick");
+  QUICK_REPLIES.forEach(txt=>{
+   const qb=h("button",null,txt);qb.type="button";
+   qb.onclick=()=>{
+    draft=txt;
+    const ta=dlg.querySelector("textarea");
+    if(ta){ta.value=txt;ta.dispatchEvent(new Event("input"));ta.focus();}
+   };
+   qr.appendChild(qb);
+  });
+  body.appendChild(qr);
  }
  if(!adm){
+  body.appendChild(h("label",null,"Kies een onderwerp"));
   const seg=h("div","cm-seg");
   Object.keys(TY).forEach(k=>{const b=h("button",null,TY[k]);b.type="button";b.setAttribute("aria-pressed",type===k);b.onclick=()=>{type=k;status="";render()};seg.appendChild(b)});
   body.appendChild(seg);
-  if(type==="goals"){
-   body.appendChild(h("label",null,"Hoeveel goals heb jij volgens jou?"));
-   const n=h("input");n.type="number";n.min="0";n.max="999";n.inputMode="numeric";n.value=claim;n.setAttribute("aria-label","Aantal goals dat volgens jou klopt");n.oninput=()=>{claim=n.value};body.appendChild(n);
-  }
  }
- const ta=h("textarea");ta.maxLength=MAX;ta.value=draft;ta.placeholder=adm?"Schrijf je antwoord":PH[type];ta.setAttribute("aria-label",adm?"Antwoord":"Je bericht");
+ const ta=h("textarea");ta.maxLength=MAX;ta.value=draft;ta.placeholder=adm?"Schrijf je antwoord…":(PH[type]||"Schrijf je bericht…");ta.setAttribute("aria-label",adm?"Antwoord":"Je bericht");
  const cnt=h("span","cm-cnt",draft.length+"/"+MAX);
  ta.oninput=()=>{draft=ta.value;cnt.textContent=draft.length+"/"+MAX};
  body.append(ta,cnt);
@@ -190,9 +227,9 @@ function composer(body,adm){
 }
 
 function viewUser(body){
- if(!MSGS.length)body.appendChild(h("p","cm-intro","Stuur een bericht naar de admins. Hun antwoord verschijnt hier in dit venster."));
+ if(!MSGS.length)body.appendChild(h("p","cm-intro","Stuur een bericht naar de beheerders van RVST. Hun antwoord verschijnt hier én je krijgt een melding als je meldingen hebt aangezet."));
  else thread(body,false);
- if(MY&&MY.done)body.appendChild(h("p","cm-note","Dit gesprek is afgehandeld. Stuur een nieuw bericht als er nog iets is."));
+ if(MY&&MY.done)body.appendChild(h("p","cm-note","Dit gesprek is afgehandeld. Stuur gerust een nieuw bericht als je nog een vraag hebt."));
  composer(body,false);
 }
 function viewList(body){
@@ -205,23 +242,23 @@ function viewList(body){
  list.forEach(c=>{
   const it=h("button","cm-it");it.type="button";
   const av=h("span","cm-av"),p=ALLP.find(a=>a.id===c.id);phSet(av,p&&p.photo,ini(c.name));
-  const t=h("span","t");t.append(h("strong",null,c.name||"Onbekend"),h("em",null,(TY[c.type]?TY[c.type]+": ":"")+(c.last||"")));
+  const t=h("span","t");t.append(h("strong",null,c.name||"Gebruiker"),h("em",null,(TY[c.type]?TY[c.type]+": ":"")+(c.last||"")));
   it.append(av,t,h("small",null,fmt(c.ms)));
-  if(claimedBy(c)&&!c.done){const lk=h("span","cm-lock"+(claimedOther(c)?" other":""),"🔒 "+(claimedOther(c)?(c.claimedByName||"Admin"):"Jij"));t.appendChild(lk)}
+  if(claimedBy(c)&&!c.done){const lk=h("span","cm-lock"+(claimedOther(c)?" other":""),"🔒 "+(claimedOther(c)?(c.claimedByName||"Beheerder"):"Jij"));t.appendChild(lk)}
   if(needsMe(c))it.appendChild(h("span","cm-dot"));
-  else if(c.done){it.append(h("small",null,"✓"))}
+  else if(c.done){it.appendChild(h("small",null,"✓"))}
   it.onclick=()=>openThread(c.id);
   body.appendChild(it);
  });
 }
 function viewThread(body){
- const c=CH.find(a=>a.id===sel)||{name:"Onbekend"},p=ALLP.find(a=>a.id===sel);
+ const c=CH.find(a=>a.id===sel)||{name:"Gebruiker"},p=ALLP.find(a=>a.id===sel);
  const back=h("button","cm-back","← Alle gesprekken");back.type="button";back.onclick=()=>{leaveThread();render()};body.appendChild(back);
  const top=h("div","cm-top"),av=h("span","cm-av");phSet(av,p&&p.photo,ini(c.name));
- const t=h("div");t.appendChild(h("strong",null,c.name||"Onbekend"));
- t.appendChild(h("small",null,[(c.club||p&&p.club||"").toString().toUpperCase(),p?(p.goals||0)+" goals op de site":""].filter(Boolean).join(" · ")));
+ const t=h("div");t.appendChild(h("strong",null,c.name||"Gebruiker"));
+ t.appendChild(h("small",null,[p&&p.age?p.age+" jaar":"",TY[c.type]||""].filter(Boolean).join(" · ")));
  top.append(av,t);body.appendChild(top);
- if(!MSGS.length)body.appendChild(h("p","cm-empty","Berichten laden."));else thread(body,true);
+ if(!MSGS.length)body.appendChild(h("p","cm-empty","Berichten laden…"));else thread(body,true);
  if(c.done)body.appendChild(h("p","cm-note","Afgehandeld. Zodra de gebruiker opnieuw schrijft, komt het gesprek weer bovenaan."));
  composer(body,true);
 }
@@ -236,15 +273,18 @@ function leaveThread(){if(tsub){tsub();tsub=null}sel=null;if(isAdm()){MSGS=[]}}
 async function sendUser(){
  const text=draft.trim();
  if(!text){status="Schrijf eerst een bericht.";render();return}
- let cl;
- if(type==="goals"){cl=parseInt(claim,10);if(isNaN(cl)||cl<0||cl>999){status="Vul het aantal goals in dat volgens jou klopt.";render();return}}
  busy=true;status="Versturen…";render();
  const ms=Date.now(),name=nameOf(ME);
  try{
-  const m={uid,from:"user",name,text:text.slice(0,MAX),type,ms};if(cl!==undefined)m.claim=cl;
+  const m={uid,from:"user",name,text:text.slice(0,MAX),type,ms};
   await addDoc(collection(db,"msgs"),m);
-  await setDoc(doc(db,"chats",uid),{uid,name,club:ME.club||"",last:text.slice(0,90),lastFrom:"user",type,ms,done:false},{merge:true});
-  draft="";claim="";status="Verstuurd. De admins reageren hier.";
+  await setDoc(doc(db,"chats",uid),{uid,name,last:text.slice(0,90),lastFrom:"user",type,ms,done:false},{merge:true});
+  /* Stuur pushmelding via OneSignal naar beheerders */
+  const admIds=ALLP.filter(a=>a.admin===true&&a.id!==uid).map(a=>a.id);
+  if(admIds.length){
+   triggerPush({title:"Nieuw bericht van "+name,text:(TY[type]?TY[type]+": ":"")+text.slice(0,120),all:false,to:admIds});
+  }
+  draft="";status="Verstuurd! De beheerders reageren hier.";
  }catch(e){console.error(e);status="Versturen mislukt. Probeer het later opnieuw."}
  busy=false;render();
 }
@@ -252,46 +292,58 @@ async function sendAdmin(){
  const text=draft.trim();
  if(!text||!sel){status="Schrijf eerst een antwoord.";render();return}
  const cc=CH.find(a=>a.id===sel);
- if(!claimedMine(cc)){status=claimedOther(cc)?"Dit bericht wordt al behandeld door "+(cc.claimedByName||"een andere admin")+".":"Claim het bericht eerst.";render();return}
+ if(!claimedMine(cc)){status=claimedOther(cc)?"Dit ticket wordt al behandeld door "+(cc.claimedByName||"een andere beheerder")+".":"Claim het ticket eerst.";render();return}
  busy=true;status="Versturen…";render();
- const ms=Date.now();
+ const ms=Date.now(),admName=nameOf(ME);
  try{
-  await addDoc(collection(db,"msgs"),{uid:sel,from:"admin",name:nameOf(ME),text:text.slice(0,MAX),type:"antwoord",ms});
+  await addDoc(collection(db,"msgs"),{uid:sel,from:"admin",name:admName,text:text.slice(0,MAX),type:"antwoord",ms});
   await setDoc(doc(db,"chats",sel),{uid:sel,last:text.slice(0,90),lastFrom:"admin",ms},{merge:true});
-  draft="";status="Verstuurd.";
+  /* Stuur directe melding + OneSignal pushmelding naar de gebruiker die de vraag stelde */
+  await addDoc(collection(db,"notifications"),{
+   text:"💬 Antwoord van "+admName+" op je bericht: "+text.slice(0,180),
+   all:false,
+   to:[sel],
+   createdMs:ms,
+   by:uid,
+   byName:admName
+  }).catch(()=>{});
+  triggerPush({title:"RVST · Antwoord op je bericht",text:admName+": "+text.slice(0,140),all:false,to:[sel]});
+  draft="";status="Verstuurd!";
  }catch(e){console.error(e);status="Versturen mislukt. Controleer de Firestore-regels."}
  busy=false;render();
 }
-async function claimChat(force){
+async function claimChat(){
  const id=sel;if(!id)return;
- busy=true;status="Claimen…";render();
+ busy=true;status="Ticket claimen…";render();
  try{
   const ref=doc(db,"chats",id);
   await runTransaction(db,async tx=>{
    const sn=await tx.get(ref);if(!sn.exists())throw new Error("weg");
    const d=sn.data();
-   if(!force&&d.claimedBy&&d.claimedBy!==uid){const e=new Error("al geclaimd");e.code="claimed";throw e}
+   if(d.claimedBy&&d.claimedBy!==uid){const e=new Error("al geclaimd");e.code="claimed";throw e}
    tx.update(ref,{claimedBy:uid,claimedByName:nameOf(ME),claimedMs:Date.now()});
   });
-  status="Je hebt dit bericht geclaimd. Andere admins zien dat jij het behandelt.";
- }catch(e){console.error(e);status=e&&e.code==="claimed"?"Een andere admin was je net voor.":"Claimen mislukt. Probeer het opnieuw."}
+  status="Je hebt dit ticket geclaimd. Alleen jij kunt nu antwoorden of toegang vrijgeven.";
+ }catch(e){console.error(e);status=e&&e.code==="claimed"?"Een andere beheerder was je net voor.":"Claimen mislukt. Probeer het opnieuw."}
  busy=false;render();
 }
 async function releaseChat(){
  const id=sel;if(!id)return;
- try{await updateDoc(doc(db,"chats",id),{claimedBy:null,claimedByName:null,claimedMs:null});status="Vrijgegeven. Een andere admin kan het nu claimen."}
- catch(e){console.error(e);status="Vrijgeven mislukt."}
+ const c=CH.find(a=>a.id===id);
+ if(!claimedMine(c)){status="Alleen degene die dit ticket behandelt mag toegang vrijgeven.";render();return}
+ try{
+  await updateDoc(doc(db,"chats",id),{claimedBy:null,claimedByName:null,claimedMs:null});
+  status="Toegang vrijgegeven. Een andere beheerder kan dit ticket nu overnemen.";
+ }catch(e){console.error(e);status="Vrijgeven mislukt."}
  render();
 }
 async function toggleDone(){
- const c=CH.find(a=>a.id===sel);if(!c)return;
+ const c=CH.find(a=>a.id===sel);if(!c||!claimedMine(c))return;
  try{await updateDoc(doc(db,"chats",sel),c.done?{done:false}:{done:true,claimedBy:null,claimedByName:null,claimedMs:null})}catch(e){console.error(e);status="Opslaan mislukt.";render()}
 }
 
 /* ---------- partners en sponsors ---------- */
 function toLogo(file){
- /* Elk logo wordt automatisch passend gemaakt voor het vakje (3:2): de afbeelding wordt verkleind
-    of vergroot tot hij er helemaal in past, gecentreerd, zonder uitsnijden of uitrekken. */
  return new Promise((res,rej)=>{
   const fr=new FileReader();fr.onerror=rej;
   fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
@@ -318,7 +370,6 @@ function renderPartners(){
   PART.filter(p=>p.kind===kind&&phOk(p.img)).sort((a,b)=>a.ms-b.ms).forEach(p=>{
    const li=h("li","slot-i"),im=document.createElement("img");im.src=p.img;im.alt=label+"logo";im.loading="lazy";
    if(/^https:\/\/\S+$/i.test(p.url||"")){const a=document.createElement("a");a.href=p.url;a.target="_blank";a.rel="noopener";a.style.cssText="display:grid;place-items:center;width:100%;height:100%";a.appendChild(im);li.appendChild(a)}else li.appendChild(im);
-   /* owner kan bij elke sponsor een link instellen */
    if(ME&&ME.owner===true&&isAdm()){const lb=h("button","slot-l","\uD83D\uDD17");lb.type="button";lb.setAttribute("aria-label","Link van "+label.toLowerCase()+" instellen");lb.onclick=async()=>{const v=prompt("Link voor deze "+label.toLowerCase()+" (https://...). Laat leeg om de link te verwijderen.",p.url||"");if(v===null)return;const t=v.trim();if(t&&!/^https:\/\/\S+$/i.test(t)){alert("De link moet met https:// beginnen.");return}try{await updateDoc(doc(db,"partners",p.id),{url:t})}catch(e){console.error(e);alert("Link opslaan mislukt. Controleer de Firestore-regels.")}};li.appendChild(lb)}
    if(isAdm()){const x=h("button","slot-x","×");x.type="button";x.setAttribute("aria-label",label+" verwijderen");x.onclick=async()=>{if(!confirm(label+" verwijderen?"))return;try{await deleteDoc(doc(db,"partners",p.id))}catch(e){console.error(e);alert("Verwijderen mislukt.")}};li.appendChild(x)}
    ul.appendChild(li);
@@ -352,6 +403,7 @@ function setupRole(){
  }else{
   roleSubs.push(onSnapshot(doc(db,"chats",uid),d=>{MY=d.exists()?d.data():null;markSeen();renderFab();render()},()=>{}));
   roleSubs.push(onSnapshot(query(collection(db,"msgs"),where("uid","==",uid)),s=>{MSGS=map(s).sort((a,b)=>a.ms-b.ms);render()},()=>{}));
+  roleSubs.push(onSnapshot(query(collection(db,"players"),where("admin","==",true)),s=>{ALLP=map(s)},()=>{}));
  }
 }
 function start(){
