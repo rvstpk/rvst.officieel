@@ -129,7 +129,7 @@ async function sendPush(text,all,to,opts){
   let r,j;
   if(PUSH_URL){
    const tok=await auth.currentUser.getIdToken();
-   r=await fetch(PUSH_URL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({text,all,to,sendAfter:opts&&opts.sendAfter})});
+   r=await fetch(PUSH_URL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({text,all,to,title,url:location.href.split("#")[0],sendAfter:opts&&opts.sendAfter})});
   }else{
    const body={app_id:OS_APP,target_channel:"push",headings:{en:title,nl:title},contents:{en:text.slice(0,500),nl:text.slice(0,500)},url:location.href.split("#")[0]};
    if(all)body.included_segments=["Total Subscriptions"];else body.include_aliases={external_id:to};
