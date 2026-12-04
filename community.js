@@ -278,7 +278,10 @@ async function sendUser(){
  try{
   const m={uid,from:"user",name,text:text.slice(0,MAX),type,ms};
   await addDoc(collection(db,"msgs"),m);
-  await setDoc(doc(db,"chats",uid),{uid,name,last:text.slice(0,90),lastFrom:"user",type,ms,done:false},{merge:true});
+  /* Nieuw onderwerp (andere categorie) of heropend gesprek: ticket loslaten zodat elke beheerder het kan claimen */
+  const chat={uid,name,last:text.slice(0,90),lastFrom:"user",type,ms,done:false};
+  if(MY&&MY.claimedBy&&(MY.done||(MY.type&&MY.type!==type)))Object.assign(chat,{claimedBy:null,claimedByName:null,claimedMs:null});
+  await setDoc(doc(db,"chats",uid),chat,{merge:true});
   /* Stuur pushmelding via OneSignal naar beheerders */
   const admIds=ALLP.filter(a=>a.admin===true&&a.id!==uid).map(a=>a.id);
   if(admIds.length){
