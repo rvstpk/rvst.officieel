@@ -246,7 +246,8 @@ function renderMsg(body){
   if(!all&&!to.length){sts.textContent=LASTST="Kies minstens één gebruiker.";return}
   go.disabled=true;sts.textContent=LASTST="Versturen…";
   try{
-   await addDoc(collection(db,"notifications"),{text,all,to,createdMs:Date.now(),by:uid,byName:nameOf(ME)});
+   const nref=await addDoc(collection(db,"notifications"),{text,all,to,createdMs:Date.now(),by:uid,byName:nameOf(ME)});
+   if(all||to.includes(uid)){SELF.add(nref.id);showNotes()}
    const pushTxt=(PUSHON&&pushReady())?await sendPush(text,all,to):"";
    DRAFT="";ta.value="";cnt.textContent="0 / 1000";const n=all?"de hele website":to.length+(to.length===1?" gebruiker":" gebruikers");SEL.clear();sts.textContent=LASTST="Verstuurd naar "+n+"."+pushTxt;sync();
   }catch(e){sts.textContent=LASTST=e&&e.code==="permission-denied"?"Geen toestemming. Controleer de Firestore-regels.":"Versturen mislukt. Probeer het opnieuw."}
@@ -418,8 +419,10 @@ function buildPick(box){
 
 /* ---------- MELDINGEN ONTVANGEN (alle gebruikers) ---------- */
 function ready(){return uid&&ME!==null}
-function unread(){const m=new Map();[...A,...B].forEach(n=>m.set(n.id,n));return [...m.values()].filter(n=>n.createdMs>lastSeen&&!seen.has(n.id)&&n.by!==uid).sort((a,b)=>a.createdMs-b.createdMs)}
+function unread(){const m=new Map();[...A,...B].forEach(n=>m.set(n.id,n));return [...m.values()].filter(n=>n.createdMs>lastSeen&&!seen.has(n.id)&&(n.by!==uid||SELF.has(n.id))).sort((a,b)=>a.createdMs-b.createdMs)}
 let shown=[];
+/* Meldingen die je zelf via het admin paneel stuurt en die ook voor jou bedoeld zijn (hele website of jezelf gekozen) */
+const SELF=new Set();
 function persist(){
  try{localStorage.setItem("nt_"+uid,String(lastSeen))}catch(e){}
  setDoc(doc(db,"notifReads",uid),{lastSeen}).catch(()=>{});
