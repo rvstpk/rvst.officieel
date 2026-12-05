@@ -123,6 +123,9 @@ function triggerPush(detail){
 const fab=h("button");fab.id="chat-fab";fab.type="button";fab.append("Berichten ",Object.assign(h("b"),{id:"chat-badge"}));document.body.appendChild(fab);
 const dlg=document.createElement("dialog");dlg.id="chatd";dlg.setAttribute("aria-label","Berichten");document.body.appendChild(dlg);
 
+/* Na "Afgehandeld" begint de chat opnieuw: berichten van voor dat moment worden niet meer getoond */
+const clearedOf=c=>(c&&c.clearedMs)||0;
+const visible=c=>MSGS.filter(m=>m.ms>clearedOf(c));
 const needs=c=>c.lastFrom==="user"&&!c.done;
 /* Ticket-vergrendeling: alleen de admin die het ticket heeft geclaimd mag antwoorden of vrijgeven */
 const claimedBy=c=>c&&c.claimedBy||null;
@@ -162,9 +165,9 @@ function render(force){
 }
 dlg.addEventListener("close",()=>{if(!isAdm())return;leaveThread()});
 
-function thread(body,adminView){
+function thread(body,adminView,list){
  const th=h("div","cm-th");
- MSGS.forEach(m=>{
+ list.forEach(m=>{
   const mine=adminView?m.from==="admin":m.from==="user";
   const b=h("div","cm-m"+(mine?" me":""));
   const s=h("small");
@@ -227,9 +230,11 @@ function composer(body,adm){
 }
 
 function viewUser(body){
- if(!MSGS.length)body.appendChild(h("p","cm-intro","Stuur een bericht naar de beheerders van RVST. Hun antwoord verschijnt hier én je krijgt een melding als je meldingen hebt aangezet."));
- else thread(body,false);
- if(MY&&MY.done)body.appendChild(h("p","cm-note","Dit gesprek is afgehandeld. Stuur gerust een nieuw bericht als je nog een vraag hebt."));
+ const vis=visible(MY);
+ if(!vis.length){
+  if(MY&&MY.done)body.appendChild(h("p","cm-note","Je vraag is afgehandeld. Heb je nog een vraag? Stuur gerust een nieuw bericht."));
+  else body.appendChild(h("p","cm-intro","Stuur een bericht naar de beheerders van RVST. Hun antwoord verschijnt hier én je krijgt een melding als je meldingen hebt aangezet."));
+ }else thread(body,false,vis);
  composer(body,false);
 }
 function viewList(body){
@@ -258,8 +263,9 @@ function viewThread(body){
  const t=h("div");t.appendChild(h("strong",null,c.name||"Gebruiker"));
  t.appendChild(h("small",null,[p&&p.age?p.age+" jaar":"",TY[c.type]||""].filter(Boolean).join(" · ")));
  top.append(av,t);body.appendChild(top);
- if(!MSGS.length)body.appendChild(h("p","cm-empty","Berichten laden…"));else thread(body,true);
- if(c.done)body.appendChild(h("p","cm-note","Afgehandeld. Zodra de gebruiker opnieuw schrijft, komt het gesprek weer bovenaan."));
+ const vis=visible(c);
+ if(vis.length)thread(body,true,vis);else if(!c.done)body.appendChild(h("p","cm-empty","Berichten laden…"));
+ if(c.done)body.appendChild(h("p","cm-note","Afgehandeld. De chat is leeg gemaakt. Zodra de gebruiker opnieuw schrijft, begint er een nieuw gesprek bovenaan."));
  composer(body,true);
 }
 
@@ -342,7 +348,7 @@ async function releaseChat(){
 }
 async function toggleDone(){
  const c=CH.find(a=>a.id===sel);if(!c||!claimedMine(c))return;
- try{await updateDoc(doc(db,"chats",sel),c.done?{done:false}:{done:true,claimedBy:null,claimedByName:null,claimedMs:null})}catch(e){console.error(e);status="Opslaan mislukt.";render()}
+ try{await updateDoc(doc(db,"chats",sel),c.done?{done:false,clearedMs:null}:{done:true,clearedMs:Date.now(),claimedBy:null,claimedByName:null,claimedMs:null})}catch(e){console.error(e);status="Opslaan mislukt.";render()}
 }
 
 /* ---------- partners en sponsors ---------- */
