@@ -120,16 +120,8 @@ const OS_APP="5133139a-03ca-487c-8fcb-3a964300c9f5";
 const PUSH_URL="";
 const KEYNAME="tsl_onesignal_key";
 let PUSHON=true;
-/* De sleutel staat in deze browser én (alleen leesbaar voor admins) in Firebase, zodat hij ook werkt in de website op je beginscherm en op andere apparaten */
-let KEYMEM="";
-const localKey=()=>{try{return localStorage.getItem(KEYNAME)||""}catch(e){return ""}};
-const getKey=()=>localKey()||KEYMEM;
-const keyRef=()=>doc(db,"adminkeys","onesignal");
-const setKey=v=>{
- try{v?localStorage.setItem(KEYNAME,v):localStorage.removeItem(KEYNAME)}catch(e){}
- KEYMEM=v||"";
- try{if(db&&isAdmin())(v?setDoc(keyRef(),{key:v,by:uid,ms:Date.now()}):deleteDoc(keyRef())).catch(e=>console.error(e))}catch(e){}
-};
+const getKey=()=>{try{return localStorage.getItem(KEYNAME)||""}catch(e){return ""}};
+const setKey=v=>{try{v?localStorage.setItem(KEYNAME,v):localStorage.removeItem(KEYNAME)}catch(e){}};
 const pushReady=()=>!!(PUSH_URL||getKey());
 async function sendPush(text,all,to,opts){
  const title=(opts&&opts.title)||"RVST";
@@ -137,7 +129,7 @@ async function sendPush(text,all,to,opts){
   let r,j;
   if(PUSH_URL){
    const tok=await auth.currentUser.getIdToken();
-   r=await fetch(PUSH_URL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({text,all,to,title,url:location.href.split("#")[0],sendAfter:opts&&opts.sendAfter})});
+   r=await fetch(PUSH_URL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({text,all,to,sendAfter:opts&&opts.sendAfter})});
   }else{
    const body={app_id:OS_APP,target_channel:"push",headings:{en:title,nl:title},contents:{en:text.slice(0,500),nl:text.slice(0,500)},url:location.href.split("#")[0]};
    if(all)body.included_segments=["Total Subscriptions"];else body.include_aliases={external_id:to};
@@ -242,23 +234,6 @@ function renderMsg(body){
    const pc=h("label","ap-chk"),pi=h("input");pi.type="checkbox";pi.checked=PUSHON;pi.onchange=()=>{PUSHON=pi.checked};
    pc.append(pi,h("span",null,"Ook als OneSignal pushmelding op telefoons sturen"));box.appendChild(pc);
    if(!PUSH_URL){const cl=h("button","ap-link","OneSignal-sleutel wissen");cl.type="button";cl.onclick=()=>{setKey("");refreshPanel()};box.appendChild(cl)}
-   {const dg=h("p","ap-sum"),tb=h("button","ap-no","Test pushmelding naar mezelf");tb.type="button";tb.style.marginTop="8px";
-    tb.onclick=async()=>{
-     tb.disabled=true;dg.textContent="Testen…";let info="";
-     await new Promise(res=>{
-      if(!window.OneSignalDeferred){info="OneSignal niet geladen op deze pagina. ";return res()}
-      const t=setTimeout(()=>{info="OneSignal reageert niet. ";res()},4000);
-      window.OneSignalDeferred.push(OS=>{try{info="Toestemming: "+OS.Notifications.permission+" · aangemeld voor meldingen: "+OS.User.PushSubscription.optedIn+" · abonnement: "+(OS.User.PushSubscription.id?"ja":"nee")+" · gekoppeld aan jouw account: "+(OS.User.externalId===uid?"ja":"nee ("+(OS.User.externalId||"geen")+")")+". "}catch(e){info="OneSignal-fout: "+e.message+". "}clearTimeout(t);res()});
-     });
-     try{
-      const body={app_id:OS_APP,target_channel:"push",headings:{en:"RVST test",nl:"RVST test"},contents:{en:"Dit is een testmelding.",nl:"Dit is een testmelding."},include_aliases:{external_id:[uid]}};
-      const r=await fetch("https://api.onesignal.com/notifications?c=push",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Key "+getKey()},body:JSON.stringify(body)});
-      const txt=await r.text();
-      dg.textContent=info+"OneSignal antwoord ("+r.status+"): "+txt.slice(0,350);
-     }catch(e){dg.textContent=info+"Versturen naar OneSignal geblokkeerd of geen verbinding: "+(e&&e.message||e)}
-     tb.disabled=false;
-    };
-    box.append(tb,dg)}
   }else{
    box.appendChild(h("p","ap-sum","Plak hieronder 1 keer je OneSignal REST API-sleutel (OneSignal > Settings > Keys & IDs) om pushmeldingen naar telefoons te sturen. Hij blijft alleen in deze browser."));
    const ki=h("input","ap-key");ki.type="password";ki.autocomplete="off";ki.placeholder="OneSignal REST API-sleutel";ki.setAttribute("aria-label","OneSignal REST API-sleutel");
@@ -527,11 +502,6 @@ function start(){
   subs.push(onSnapshot(query(collection(db,"events"),orderBy("ms","desc")),s=>{EVT=map(s);checkScheduledEvents()},()=>{}));
   const kick=()=>{
    if(!isAdmin()||adminSubs)return;adminSubs=true;
-   subs.push(onSnapshot(keyRef(),d=>{
-    KEYMEM=d.exists()&&typeof d.data().key==="string"?d.data().key:"";
-    if(!d.exists()&&localKey())setDoc(keyRef(),{key:localKey(),by:uid,ms:Date.now()}).catch(()=>{});
-    refreshPanel();
-   },()=>{}));
    subs.push(onSnapshot(collection(db,"players"),s=>{lok("players");ALL=map(s);renderBadge()},lerr("players")));
    subs.push(onSnapshot(collection(db,"private"),s=>{lok("private");EM={};s.docs.forEach(x=>EM[x.id]=x.data().email);renderBadge()},lerr("private")));
    subs.push(onSnapshot(collection(db,"notifications"),s=>{lok("notifications");HIST=map(s);refreshPanel()},lerr("notifications")));
