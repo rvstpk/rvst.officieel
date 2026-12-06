@@ -120,8 +120,16 @@ const OS_APP="5133139a-03ca-487c-8fcb-3a964300c9f5";
 const PUSH_URL="";
 const KEYNAME="tsl_onesignal_key";
 let PUSHON=true;
-const getKey=()=>{try{return localStorage.getItem(KEYNAME)||""}catch(e){return ""}};
-const setKey=v=>{try{v?localStorage.setItem(KEYNAME,v):localStorage.removeItem(KEYNAME)}catch(e){}};
+/* De sleutel staat in deze browser én (alleen leesbaar voor admins) in Firebase, zodat hij ook werkt in de website op je beginscherm en op andere apparaten */
+let KEYMEM="";
+const localKey=()=>{try{return localStorage.getItem(KEYNAME)||""}catch(e){return ""}};
+const getKey=()=>localKey()||KEYMEM;
+const keyRef=()=>doc(db,"adminkeys","onesignal");
+const setKey=v=>{
+ try{v?localStorage.setItem(KEYNAME,v):localStorage.removeItem(KEYNAME)}catch(e){}
+ KEYMEM=v||"";
+ try{if(db&&isAdmin())(v?setDoc(keyRef(),{key:v,by:uid,ms:Date.now()}):deleteDoc(keyRef())).catch(e=>console.error(e))}catch(e){}
+};
 const pushReady=()=>!!(PUSH_URL||getKey());
 async function sendPush(text,all,to,opts){
  const title=(opts&&opts.title)||"RVST";
@@ -502,6 +510,11 @@ function start(){
   subs.push(onSnapshot(query(collection(db,"events"),orderBy("ms","desc")),s=>{EVT=map(s);checkScheduledEvents()},()=>{}));
   const kick=()=>{
    if(!isAdmin()||adminSubs)return;adminSubs=true;
+   subs.push(onSnapshot(keyRef(),d=>{
+    KEYMEM=d.exists()&&typeof d.data().key==="string"?d.data().key:"";
+    if(!d.exists()&&localKey())setDoc(keyRef(),{key:localKey(),by:uid,ms:Date.now()}).catch(()=>{});
+    refreshPanel();
+   },()=>{}));
    subs.push(onSnapshot(collection(db,"players"),s=>{lok("players");ALL=map(s);renderBadge()},lerr("players")));
    subs.push(onSnapshot(collection(db,"private"),s=>{lok("private");EM={};s.docs.forEach(x=>EM[x.id]=x.data().email);renderBadge()},lerr("private")));
    subs.push(onSnapshot(collection(db,"notifications"),s=>{lok("notifications");HIST=map(s);refreshPanel()},lerr("notifications")));
