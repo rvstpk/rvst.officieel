@@ -169,6 +169,10 @@ const EVL={
 const isAdmin=()=>!!(ME&&ME.admin===true);
 const isOwner=()=>!!(ME&&ME.admin===true&&ME.owner===true);
 let adminSubs=false;
+const ERR={};
+const lerr=k=>e=>{ERR[k]=(e&&e.code)||"fout";console.error(k,e);refreshPanel()};
+const lok=k=>{if(ERR[k]){delete ERR[k]}};
+function errBox(body,keys){const bad=keys.filter(k=>ERR[k]);if(bad.length)body.appendChild(h("p","ap-lock","⚠️ Laden mislukt ("+bad.map(k=>k+": "+ERR[k]).join(", ")+"). Controleer de Firestore-regels voor deze lijst."))}
 const nameOf=x=>((x.first||"")+" "+(x.last||"")).trim()||"Gebruiker";
 
 /* ---------- ADMIN PANEEL ---------- */
@@ -198,8 +202,8 @@ function renderPanel(keepScroll){
 function row(parent,k,v){const r=h("div","ap-row");r.append(h("span",null,k),h("span",null,v));parent.appendChild(r)}
 
 function renderMsg(body){
- body.appendChild(h("h3",null,"Gebruikers melding sturen"));
- body.appendChild(h("p","ap-sum","Schrijf een melding en stuur die naar één gebruiker, meerdere gebruikers of de hele website. Ook op telefoons met meldingen aan komt er automatisch een pushmelding."));
+ body.appendChild(h("h3",null,"Gebruikers melding sturen"));errBox(body,["players","notifications"]);
+ body.appendChild(h("p","ap-sum","Schrijf een melding en stuur die naar één gebruiker, meerdere gebruikers of de hele website. Als pushmeldingen aan staan, wordt er ook direct een melding via OneSignal naar telefoons gestuurd."));
  {
   const dd=(d,t)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return "";return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(t&&/^\d{2}:\d{2}$/.test(t)?" om "+t:"")};
   const today=new Date().toISOString().slice(0,10);
@@ -225,7 +229,18 @@ function renderMsg(body){
  const pick=h("div");body.appendChild(pick);
  const sync=()=>{b1.setAttribute("aria-pressed",mode==="all");b2.setAttribute("aria-pressed",mode==="pick");pick.innerHTML="";if(mode==="pick")buildPick(pick)};
  b1.onclick=()=>{mode="all";sync()};b2.onclick=()=>{mode="pick";sync()};sync();
- body.appendChild(h("p","ap-sum","📱 De pushmelding naar telefoons wordt automatisch meegestuurd (dit kan een paar minuten duren)."));
+ {const box=h("div","ap-chk-box");
+  if(pushReady()){
+   const pc=h("label","ap-chk"),pi=h("input");pi.type="checkbox";pi.checked=PUSHON;pi.onchange=()=>{PUSHON=pi.checked};
+   pc.append(pi,h("span",null,"Ook als OneSignal pushmelding op telefoons sturen"));box.appendChild(pc);
+   if(!PUSH_URL){const cl=h("button","ap-link","OneSignal-sleutel wissen");cl.type="button";cl.onclick=()=>{setKey("");refreshPanel()};box.appendChild(cl)}
+  }else{
+   box.appendChild(h("p","ap-sum","Plak hieronder 1 keer je OneSignal REST API-sleutel (OneSignal > Settings > Keys & IDs) om pushmeldingen naar telefoons te sturen. Hij blijft alleen in deze browser."));
+   const ki=h("input","ap-key");ki.type="password";ki.autocomplete="off";ki.placeholder="OneSignal REST API-sleutel";ki.setAttribute("aria-label","OneSignal REST API-sleutel");
+   const kb=h("button","ap-no","Sleutel opslaan");kb.type="button";kb.style.marginTop="8px";kb.onclick=()=>{const v=ki.value.trim();if(v.length<20)return;setKey(v);refreshPanel()};
+   box.append(ki,kb);
+  }
+  body.appendChild(box)}
  const go=h("button","ap-go","Verstuur melding");go.type="button";body.appendChild(go);
  const sts=h("div","ap-st",LASTST);body.appendChild(sts);
  go.onclick=async()=>{
@@ -237,7 +252,7 @@ function renderMsg(body){
   try{
    const nref=await addDoc(collection(db,"notifications"),{text,all,to,createdMs:Date.now(),by:uid,byName:nameOf(ME)});
    if(all||to.includes(uid)){SELF.add(nref.id);showNotes()}
-   const pushTxt=" Pushmelding naar telefoons volgt binnen enkele minuten.";
+   const pushTxt=(PUSHON&&pushReady())?await sendPush(text,all,to):"";
    DRAFT="";ta.value="";cnt.textContent="0 / 1000";const n=all?"de hele website":to.length+(to.length===1?" gebruiker":" gebruikers");SEL.clear();sts.textContent=LASTST="Verstuurd naar "+n+"."+pushTxt;sync();
   }catch(e){sts.textContent=LASTST=e&&e.code==="permission-denied"?"Geen toestemming. Controleer de Firestore-regels.":"Versturen mislukt. Probeer het opnieuw."}
   go.disabled=false;
@@ -313,7 +328,7 @@ function userCard(p){
 }
 
 function renderUsr(body){
- body.appendChild(h("h3",null,"Gebruikers"));
+ body.appendChild(h("h3",null,"Gebruikers"));errBox(body,["players","private"]);
  {const adm=ALL.filter(x=>x.admin===true),own=adm.filter(x=>x.owner===true),oth=adm.filter(x=>x.owner!==true);
   const r=h("div","ap-role");r.appendChild(h("h4",null,"Rollen"));
   r.appendChild(h("div","ap-row")).append(h("span",null,"👑 Hoofdbeheerder"),h("span",null,own.length?own.map(nameOf).join(", "):"Nog niet ingesteld"));
@@ -487,9 +502,9 @@ function start(){
   subs.push(onSnapshot(query(collection(db,"events"),orderBy("ms","desc")),s=>{EVT=map(s);checkScheduledEvents()},()=>{}));
   const kick=()=>{
    if(!isAdmin()||adminSubs)return;adminSubs=true;
-   subs.push(onSnapshot(collection(db,"players"),s=>{ALL=map(s);renderBadge()},()=>{}));
-   subs.push(onSnapshot(collection(db,"private"),s=>{EM={};s.docs.forEach(x=>EM[x.id]=x.data().email);renderBadge()},()=>{}));
-   subs.push(onSnapshot(collection(db,"notifications"),s=>{HIST=map(s);refreshPanel()},()=>{}));
+   subs.push(onSnapshot(collection(db,"players"),s=>{lok("players");ALL=map(s);renderBadge()},lerr("players")));
+   subs.push(onSnapshot(collection(db,"private"),s=>{lok("private");EM={};s.docs.forEach(x=>EM[x.id]=x.data().email);renderBadge()},lerr("private")));
+   subs.push(onSnapshot(collection(db,"notifications"),s=>{lok("notifications");HIST=map(s);refreshPanel()},lerr("notifications")));
    subs.push(onSnapshot(query(collection(db,"activity"),orderBy("ms","desc"),limit(300)),s=>{EV=map(s);refreshPanel()},()=>{}));
   };
   subs.push(onSnapshot(doc(db,"players",u.uid),d=>{
@@ -500,6 +515,29 @@ function start(){
  });
 }
 
-/* Pushmeldingen worden automatisch verstuurd door Firebase (map functions/), niet meer vanuit de browser */
+/* Wanneer owner een nieuw evenement plaatst: directe push + ingeplande OneSignal push op datum & tijd */
+window.addEventListener("rvst-new-event",e=>{
+ const det=e.detail||{};
+ if(!isAdmin()||!pushReady())return;
+ if(det.text)sendPush(det.text,true,[],{title:"Nieuw RVST evenement"}).catch(()=>{});
+ if(det.date){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(det.date);
+  if(m){
+   const tm=/^(\d{2}):(\d{2})$/.exec(det.time||"");
+   const dtObj=new Date(+m[1],+m[2]-1,+m[3],tm?+tm[1]:12,tm?+tm[2]:0,0,0);
+   if(dtObj.getTime()>Date.now()+60000){
+    const remTxt="⏰ Herinnering: "+(det.title||"evenement")+(det.time?" begint om "+det.time:" is vandaag")+"! Kijk op RVST.";
+    sendPush(remTxt,true,[],{title:"RVST Evenement begint!",sendAfter:dtObj.toISOString()}).catch(()=>{});
+   }
+  }
+ }
+});
+
+/* Pushmelding voor chat-berichten en antwoorden vanuit community.js */
+window.addEventListener("rvst-push",e=>{
+ const det=e.detail||{};
+ if(!pushReady()||!det.text)return;
+ sendPush(det.text,!!det.all,det.to||[],{title:det.title||"RVST Berichten"}).catch(()=>{});
+});
 
 let tries=0;(function wait(){if(getApps().length)start();else if(tries++<150)setTimeout(wait,100)})();
