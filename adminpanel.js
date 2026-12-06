@@ -242,6 +242,23 @@ function renderMsg(body){
    const pc=h("label","ap-chk"),pi=h("input");pi.type="checkbox";pi.checked=PUSHON;pi.onchange=()=>{PUSHON=pi.checked};
    pc.append(pi,h("span",null,"Ook als OneSignal pushmelding op telefoons sturen"));box.appendChild(pc);
    if(!PUSH_URL){const cl=h("button","ap-link","OneSignal-sleutel wissen");cl.type="button";cl.onclick=()=>{setKey("");refreshPanel()};box.appendChild(cl)}
+   {const dg=h("p","ap-sum"),tb=h("button","ap-no","Test pushmelding naar mezelf");tb.type="button";tb.style.marginTop="8px";
+    tb.onclick=async()=>{
+     tb.disabled=true;dg.textContent="Testen…";let info="";
+     await new Promise(res=>{
+      if(!window.OneSignalDeferred){info="OneSignal niet geladen op deze pagina. ";return res()}
+      const t=setTimeout(()=>{info="OneSignal reageert niet. ";res()},4000);
+      window.OneSignalDeferred.push(OS=>{try{info="Toestemming: "+OS.Notifications.permission+" · aangemeld voor meldingen: "+OS.User.PushSubscription.optedIn+" · abonnement: "+(OS.User.PushSubscription.id?"ja":"nee")+" · gekoppeld aan jouw account: "+(OS.User.externalId===uid?"ja":"nee ("+(OS.User.externalId||"geen")+")")+". "}catch(e){info="OneSignal-fout: "+e.message+". "}clearTimeout(t);res()});
+     });
+     try{
+      const body={app_id:OS_APP,target_channel:"push",headings:{en:"RVST test",nl:"RVST test"},contents:{en:"Dit is een testmelding.",nl:"Dit is een testmelding."},include_aliases:{external_id:[uid]}};
+      const r=await fetch("https://api.onesignal.com/notifications?c=push",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Key "+getKey()},body:JSON.stringify(body)});
+      const txt=await r.text();
+      dg.textContent=info+"OneSignal antwoord ("+r.status+"): "+txt.slice(0,350);
+     }catch(e){dg.textContent=info+"Versturen naar OneSignal geblokkeerd of geen verbinding: "+(e&&e.message||e)}
+     tb.disabled=false;
+    };
+    box.append(tb,dg)}
   }else{
    box.appendChild(h("p","ap-sum","Plak hieronder 1 keer je OneSignal REST API-sleutel (OneSignal > Settings > Keys & IDs) om pushmeldingen naar telefoons te sturen. Hij blijft alleen in deze browser."));
    const ki=h("input","ap-key");ki.type="password";ki.autocomplete="off";ki.placeholder="OneSignal REST API-sleutel";ki.setAttribute("aria-label","OneSignal REST API-sleutel");
